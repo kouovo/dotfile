@@ -24,13 +24,11 @@ class ColorMode(Enum):
 class Config:
     """Configuration settings for color mode switching"""
     kitty_path: Path = Path.home() / ".config/kitty"
-    tmux_path: Path = Path.home() / ".config/tmux"
     nvim_path: Path = Path.home() / ".config/nvim"
     claude_path: Path = Path.home() / ".claude"
 
     # Binary paths
     fish_bin: str = "/opt/homebrew/bin/fish"
-    tmux_bin: str = "/opt/homebrew/bin/tmux"
     sketchybar_bin: str = "/opt/homebrew/bin/sketchybar"
 
     # App processing order
@@ -38,8 +36,9 @@ class Config:
 
     def __post_init__(self):
         if self.apps is None:
+            # tmux is not listed: it follows the terminal's reported theme by
+            # itself (client-{light,dark}-theme hooks in tmux.conf).
             self.apps = [
-                "tmux",
                 "sketchybar",
             ]
 
@@ -87,43 +86,6 @@ class ColorModeManager:
             self.logger.error(f"Cannot find {binary_name} binary")
             return None
 
-
-    def app_tmux(self, mode: ColorMode) -> bool:
-        """Update tmux theme"""
-        tmux_bin = self._find_binary("tmux", self.config.tmux_bin)
-        if not tmux_bin:
-            return False
-
-        config_file = self.config.tmux_path / "tmux.conf"
-        if not config_file.exists():
-            self.logger.error(f"tmux config file not found: {config_file}")
-            return False
-
-        try:
-            # Check if tmux server is running
-            subprocess.run(
-                [tmux_bin, "list-sessions"],
-                capture_output=True,
-                check=True
-            )
-        except subprocess.CalledProcessError:
-            self.logger.warning("tmux server not running, cannot reload config")
-            return False
-
-        try:
-            result = subprocess.run(
-                [tmux_bin, "source-file", str(config_file)],
-                capture_output=True,
-                text=True,
-                check=True
-            )
-
-            self.logger.info(f"Updated tmux config ({mode.value} mode)")
-            return True
-
-        except subprocess.CalledProcessError as e:
-            self.logger.error(f"Failed to reload tmux config: {e.stderr}")
-            return False
 
     def app_neovim(self, mode: ColorMode) -> bool:
         """Update Neovim theme"""

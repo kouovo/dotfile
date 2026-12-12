@@ -6,7 +6,7 @@
                       :anchor "bottom center")
   :stacking "bottom"
   :exclusive true
-  (box :class "bottom-stack"
+  (box :class "bottom-stack theme-${theme}"
        :orientation "vertical"
        :halign "fill"
        :hexpand true

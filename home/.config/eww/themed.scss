@@ -1,0 +1,16 @@
+// Color-dependent styles. Imported once per palette by eww.scss, nested inside
+// .theme-dark / .theme-light, so selectors here are relative to a window's root
+// widget (never the root itself, see eww.scss). Rules that must match the
+// window need `@at-root`, and keyframes that use colors need a `-#{$theme}`
+// suffix to stay distinct.
+@import "animations.scss";
+
+@import "widgets/circular-symbol-icon.scss";
+@import "widgets/circular-symbol-with-text.scss";
+
+@import "windows/workspaces.scss";
+@import "windows/bottom-bar.scss";
+@import "windows/powermenu.scss";
+@import "windows/split-indicator.scss";
+@import "windows/microphone-indicator.scss";
+@import "windows/mode-indicator.scss";

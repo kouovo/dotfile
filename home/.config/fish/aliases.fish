@@ -3,8 +3,6 @@ alias n="nvim"
 alias dc="lazydocker"
 
 alias ed='nvim ~/dotfiles'
-alias dm='color-mode dark'
-alias lm='color-mode light'
 alias yz='lfcd'
 alias tn='tmux new-session -s'
 alias tl='tmux list-sessions'

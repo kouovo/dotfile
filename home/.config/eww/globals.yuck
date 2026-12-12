@@ -27,6 +27,12 @@
 (defvar media-json '{ "status": "paused", "position": "", "length": "", "artist": "N/A", "title": "N/A" }') ; updated by media.sh script
 (defvar media-progress "0") ; updated by media.sh script
 
+; Current darkman mode ("dark"/"light"). Every window's root widget gets the
+; class "theme-${theme}" so colors switch at runtime (see eww.scss).
+(deflisten theme
+  :initial "dark"
+  `"$HOME/.config/eww/scripts/theme-watch"`)
+
 ; Use the same interface-aware throughput monitor as the i3 Eww config.
 (defpoll net-text
   :interval "1s"

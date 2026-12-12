@@ -18,7 +18,7 @@
   :stacking "overlay"
   :exclusive false
   :focusable true
-  (revealer
+  (revealer :class "theme-${theme}"
     :transition "crossfade"
     :reveal "${powermenu-visible}"
     :duration "${revealer-duration}"
@@ -110,7 +110,7 @@
                  :spacing 5
                  "(\\x5C /)  "
                   "${bunny-head}"
-                 (label :markup "c(<span foreground=\"${colors[1]}\">\"</span>)(<span foreground=\"${colors[1]}\">\"</span>)")
+                 (label :markup "c(<span foreground=\"${theme == "light" ? colors-light[1] : colors-dark[1]}\">\"</span>)(<span foreground=\"${theme == "light" ? colors-light[1] : colors-dark[1]}\">\"</span>)")
                  )))
             (overlay
               ; We need a constant height here because the overlay children have

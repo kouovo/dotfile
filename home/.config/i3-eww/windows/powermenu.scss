@@ -1,6 +1,7 @@
 $powermenu_border_color: rgba($x8, 0.3);
 
-window.powermenu {
+// Window-level rule: emitted outside the .theme-* wrapper (see eww.scss).
+@at-root window.powermenu {
   background: transparent;
 }
 
@@ -259,7 +260,7 @@ window.powermenu {
 
   &.locked {
     background: $xbg;
-    animation-name: diagonal-fade;
+    animation-name: diagonal-fade-#{$theme};
     animation-duration: 1.2s;
     // A more violent "ease-in-out" timing function
     // fast -> halt -> very fast

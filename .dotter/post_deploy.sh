@@ -81,6 +81,17 @@ fi
 command -v update-desktop-database >/dev/null 2>&1 \
     && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
+# Run the darkman hooks once for the current mode: they generate the untracked
+# palette files (sway/i3/rofi/dunst/tmux/eww colors, .darkmode) that
+# the configs include, so a fresh machine has them before the first switch.
+theme_mode="$(darkman get 2>/dev/null || true)"
+case "$theme_mode" in dark | light) ;; *) theme_mode=dark ;; esac
+for hook in "$HOME"/.local/share/darkman/*.sh; do
+    if [ -x "$hook" ]; then
+        "$hook" "$theme_mode" || echo "!! darkman hook failed: $hook" >&2
+    fi
+done
+
 # systemd user units (files come from home/.config/systemd/user)
 if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
     systemctl --user daemon-reload

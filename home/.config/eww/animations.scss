@@ -1,3 +1,6 @@
+// Imported per theme via themed.scss: keyframes that use colors carry a
+// -#{$theme} suffix so the dark and light copies do not override each other.
+
 @keyframes fade-in {
   from {opacity: 0;}
   to {opacity: 1;}
@@ -8,7 +11,7 @@
   to {opacity: 0;}
 }
 
-@keyframes rainbow {
+@keyframes rainbow-#{$theme} {
     0% {border-color: $x1;color: $x1;}
    20% {border-color: $x3;color: $x3;}
    40% {border-color: $x2;color: $x2;}
@@ -18,7 +21,7 @@
   100% {border-color: $x1;color: $x1;}
 }
 
-@keyframes rainbow-bg {
+@keyframes rainbow-bg-#{$theme} {
     0% {background: $x1;}
    20% {background: $x3;}
    40% {background: $x2;}
@@ -28,7 +31,7 @@
   100% {background: $x1;}
 }
 
-@keyframes rainbow-fg {
+@keyframes rainbow-fg-#{$theme} {
     0% {color: $x1;}
    20% {color: $x3;}
    40% {color: $x2;}
@@ -77,7 +80,7 @@
 
 $diagonal_fade_stripe_size: 56px;
 $diagonal_fade_opacity: 0.7;
-@keyframes diagonal-fade {
+@keyframes diagonal-fade-#{$theme} {
     0% {
       background: repeating-linear-gradient(
       -55deg,

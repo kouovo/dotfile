@@ -1,4 +1,5 @@
-window.split-indicator {
+// Window-level rule: emitted outside the .theme-* wrapper (see eww.scss).
+@at-root window.split-indicator {
   background: transparent;
 }
 box.split-indicator {
@@ -9,7 +10,7 @@ box.split-indicator {
   font-size: dpi(60pt);
   font-weight: bold;
   transition: color 0.3s;
-  animation: rainbow-fg 12s infinite;
+  animation: rainbow-fg-#{$theme} 12s infinite;
   font-family: "Material Icons";
 
   min-width: dpi(134px);

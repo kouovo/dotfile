@@ -5,7 +5,7 @@
                       :anchor "center")
   :stacking "fg"
   :exclusive false
-  (revealer
+  (revealer :class "theme-${theme}"
     :transition "crossfade"
     :duration "${split-indicator-visible ? revealer-duration : "0ms"}"
     :reveal "${split-indicator-visible}"

@@ -1,4 +1,5 @@
-window.mode-indicator {
+// Window-level rule: emitted outside the .theme-* wrapper (see eww.scss).
+@at-root window.mode-indicator {
   background: transparent;
   min-width: dpi(130px);
   min-height: dpi(55px);
@@ -15,6 +16,6 @@ box.mode-indicator {
 
   .text {
     transition: color 0.3s;
-    animation: rainbow-fg 12s infinite;
+    animation: rainbow-fg-#{$theme} 12s infinite;
   }
 }

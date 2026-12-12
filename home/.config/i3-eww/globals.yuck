@@ -45,6 +45,12 @@
   :initial "{}"
   `date +'{"hour": "%H", "min": "%M", "week_day_name": "%A", "week_day_number": "%u", "month_day_number": "%d", "month_number": "%m", "month_name": "%B", "year": "%Y"}'`)
 
+; Current darkman mode ("dark"/"light"). Every window's root widget gets the
+; class "theme-${theme}" so colors switch at runtime (see eww.scss).
+(deflisten theme
+  :initial "dark"
+  `"$HOME/.config/i3-eww/scripts/theme-watch"`)
+
 ; Do not use EWW_NET: rates are often 0, and bytes/s / 1e6 rounds to 0.0MB/s.
 (defpoll net-text
   :interval "1s"

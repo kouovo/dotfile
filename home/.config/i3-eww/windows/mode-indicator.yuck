@@ -9,7 +9,7 @@
                       :anchor "top center")
   :stacking "overlay"
   :exclusive false
-  (revealer
+  (revealer :class "theme-${theme}"
     :transition "slidedown"
     :reveal "${mode-indicator-visible}"
     :duration "${revealer-duration}"
