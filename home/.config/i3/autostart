@@ -1,0 +1,29 @@
+# Run on every i3 reload.
+# Disable X11 screen saver and DPMS automatic display power-off.
+exec_always --no-startup-id sh -c 'command -v xset >/dev/null 2>&1 && xset s off -dpms'
+exec_always --no-startup-id sh -c 'command -v xrdb >/dev/null 2>&1 && { [ ! -f "$HOME/.Xdefaults" ] || xrdb -merge "$HOME/.Xdefaults"; [ ! -f "$HOME/.config/i3/Xresources" ] || xrdb -merge "$HOME/.config/i3/Xresources"; }'
+
+# Make the session look like an X11/i3 session to D-Bus activated applications.
+exec --no-startup-id dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP=i3 XDG_SESSION_DESKTOP=i3 XDG_SESSION_TYPE=x11 DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS GTK_IM_MODULE QT_IM_MODULE XMODIFIERS
+
+# Apply on i3 start and reload. Offset the artwork into the usable area above Eww's bottom bar.
+# i3 does not draw wallpapers; feh sets the X11 root background.
+exec_always --no-startup-id sh -c 'command -v feh >/dev/null 2>&1 && [ -f "$HOME/wallpaper/me.png" ] && feh --no-fehbg --bg-center --geometry -34-28 "$HOME/wallpaper/me.png"'
+
+exec --no-startup-id dunst
+# i3 does not composite X11 windows. Picom is needed for Eww transparency,
+# the dismiss overlay, and Kitty's transparent background effects.
+# exec --no-startup-id sh -c 'command -v picom >/dev/null 2>&1 && ! pgrep -x picom >/dev/null 2>&1 && picom --config "$HOME/.config/picom/picom.conf" -b'
+exec --no-startup-id greenclip daemon
+exec --no-startup-id $i3/battery-notifications
+exec --no-startup-id $i3/xkb-layout-notifications
+exec --no-startup-id $i3/smart-english-layout
+exec --no-startup-id $cmd_nightmode
+exec --no-startup-id fcitx5 -d
+exec --no-startup-id sh -c '[ -x "$HOME/.config/i3-eww/scripts/init" ] && "$HOME/.config/i3-eww/scripts/init"'
+
+# The following Sway-only Wayland clipboard watchers are intentionally not
+# started here. Use a X11 clipboard manager such as clipmenu or greenclip if
+# clipboard history is needed.
+
+# vim:set ft=conf:

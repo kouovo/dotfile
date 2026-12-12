@@ -1,0 +1,27 @@
+# Koda Dark - ported from kitty dark-theme.auto.conf
+
+background = #101010
+foreground = #ffffff
+
+cursor-color = #b0b0b0
+cursor-text = #101010
+
+selection-background = #272727
+selection-foreground = #b0b0b0
+
+palette = 0=#101010
+palette = 1=#ff7676
+palette = 2=#858585
+palette = 3=#949494
+palette = 4=#a3a3a3
+palette = 5=#8f8f8f
+palette = 6=#707070
+palette = 7=#d0d0d0
+palette = 8=#666666
+palette = 9=#ff7676
+palette = 10=#adadad
+palette = 11=#c7c7c7
+palette = 12=#d6d6d6
+palette = 13=#bebebe
+palette = 14=#b3b3b3
+palette = 15=#ffffff

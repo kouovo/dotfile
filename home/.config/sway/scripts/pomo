@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Manage a single pomo (github.com/Bahaaio/pomo) instance running inside a
+# dedicated tmux server, so the timer survives closing its window and the eww
+# bar can read its state.
+#
+# Usage:
+#   pomo start   # start pomo in the background if it is not running
+#   pomo toggle  # start if needed, then show/hide the floating window
+#   pomo pause   # pause/resume the timer (starts pomo if not running)
+#   pomo status  # print JSON for the eww bar
+
+sock=pomo
+session=pomo
+app_id=huang.pomo
+config_dir="$HOME/.config/sway/pomo"
+pomo_bin="$(command -v pomo || echo "$HOME/go/bin/pomo")"
+
+t() { tmux -L "$sock" -f /dev/null "$@"; }
+
+running() { t has-session -t "$session" 2>/dev/null; }
+
+start() {
+    running && return
+    t new-session -d -s "$session" -x 80 -y 12 -c "$config_dir" "$pomo_bin" \; \
+        set -g status off \; \
+        set -g escape-time 0 \; \
+        set -g window-size latest
+}
+
+toggle() {
+    start
+    "$HOME/.config/sway/scripts/scratchpad-toggle" "[app_id=^${app_id}$]" \
+        "kitty --class=${app_id} --title=pomo -e tmux -L ${sock} attach -t ${session}"
+}
+
+# Pause/resume the running timer (starts pomo if it is not running)
+pause() {
+    if running; then
+        t send-keys -t "$session" space
+    else
+        start
+    fi
+}
+
+status() {
+    if ! running; then
+        printf '{"text":"POMO --","state":"off"}\n'
+        return
+    fi
+
+    local pane line kind state time
+    pane="$(t capture-pane -p -t "$session" 2>/dev/null)"
+    line="$(grep -m1 -E ' — ([0-9]{2}:)?[0-9]{2}:[0-9]{2}| — done!|start .*\?' <<<"$pane" | sed 's/^ *//; s/ *$//')"
+
+    case "$line" in
+        *break*) kind=BREAK ;;
+        *) kind=WORK ;;
+    esac
+
+    if [[ "$line" =~ ([0-9]{2}:)?[0-9]{2}:[0-9]{2} ]]; then
+        time="${BASH_REMATCH[0]}"
+        state=running
+        [[ "$line" == *"(paused)"* ]] && state=paused && time="$time ⏸"
+    elif [[ "$line" == *"done!"* ]]; then
+        time="done"
+        state=done
+    elif [[ "$line" == start* ]]; then
+        # Confirmation prompt, e.g. "start break?" -> "BREAK next?"
+        time="next?"
+        state=ask
+    else
+        time="..."
+        state=running
+    fi
+
+    printf '{"text":"%s %s","state":"%s"}\n' "$kind" "$time" "$state"
+}
+
+case "${1:-toggle}" in
+    start) start ;;
+    toggle) toggle ;;
+    pause) pause ;;
+    status) status ;;
+    *) echo "usage: $0 start|toggle|pause|status" >&2; exit 1 ;;
+esac

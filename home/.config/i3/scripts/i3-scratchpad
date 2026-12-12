@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+# The terminal using class/instance "i3-scratchpad" needs to exist already.
+session="$(tmux ls 2>/dev/null | grep '^i3-scratchpad' || true)"
+
+if [[ -z "$session" ]]; then
+    tmux -2 new-session -s i3-scratchpad
+else
+    tmux -2 attach -t i3-scratchpad
+fi

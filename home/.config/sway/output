@@ -1,0 +1,50 @@
+# >> Output configuration
+# You can get the names of your outputs by running: swaymsg -t get_outputs
+#
+
+output HDMI-A-1 {
+    scale 2
+    # power off
+    pos 1920 0
+}
+# Old laptop (4K)
+output eDP-1 {
+    scale 1.5
+    pos 0 1080
+    disable
+}
+
+# 300 Hz monitor
+# output eDP-1 {
+#     max_render_time 3
+#
+#     # Set to off if affected by https://gitlab.freedesktop.org/drm/amd/-/issues/2186
+#     # Problems were reported with the vulkan renderer
+#     # Also relevant: https://github.com/swaywm/sway/issues/7411
+#     adaptive_sync off
+#
+#     allow_tearing yes
+# }
+
+# Use monitor defaults for all apps
+# for_window [app_id=".*"] max_render_time off
+# for_window [class=".*"] max_render_time off
+
+# Per app max_render_time
+# Lower max_render_time for more responsive typing
+# for_window {
+#     [app_id="^alacritty$"] max_render_time 2
+#     [app_id="^huang.scratchpad$"] max_render_time 2
+#     [app_id="^floating$"] max_render_time 2
+#     [app_id="^emacs$"] max_render_time 2
+#     [app_id="^email$"] max_render_time 2
+#     [app_id="^huang.scratchpad_input$"] max_render_time 2
+#     [app_id="^com.mitchellh.ghostty$"] max_render_time 2
+#     [app_id="^foot$"] max_render_time 2
+#     [app_id="^huang.editor$"] max_render_time 2
+#     [app_id="^org$"] max_render_time 2
+#     [app_id="^codium$"] max_render_time 2
+#     [app_id="^Rofi$"] max_render_time 2
+# }
+
+# vim:set ft=conf:

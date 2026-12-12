@@ -1,0 +1,94 @@
+# >> SwayFX settings
+shadows disable
+shadows_on_csd disable
+shadow_blur_radius 4
+
+shadow_color "$xfg"
+# corner_radius 0
+# blur enable
+# titlebar_separator disable
+# layer_effects 'rofi' 'shadows enable'
+
+# >> Wallpaper
+# output * bg $(find ~/wallpaper -type f | shuf -n 1) fill
+output * bg ~/wallpaper/me.png fill
+
+# >> Titlebar and border configuration
+# SwayFX BUG: https://github.com/WillPower3309/swayfx/issues/201
+# Looks off if > 0
+titlebar_border_thickness 1
+
+set $border_width 0
+
+# All windows have a title bar by default
+for_window [app_id=".*"] border normal $border_width
+
+# Disable titlebar for certain windows
+for_window {
+    [app_id="^zenity$"] border pixel $border_width
+    [app_id="^vpn$"] border pixel $border_width
+    [app_id="^huang.editor$"] border pixel $border_width
+    [app_id="^org$"] border pixel $border_width
+    [app_id="firefox"] border pixel $border_width
+    [class="Chromium"] border pixel $border_width
+    [app_id="Chromium"] border pixel $border_width
+    [app_id="org.qutebrowser.qutebrowser"] border pixel $border_width
+    [title=".* is sharing your screen."] border pixel $border_width
+    [app_id="firefox" title="Firefox — Sharing Indicator"] border pixel $border_width
+    [app_id="gimp-2.99" title="GIMP Startup"] border pixel $border_width
+    [app_id="com.github.maoschanz.drawing"] border pixel $border_width
+    [class="^battle.net.exe$"] border pixel $border_width
+    [class="^steam$"] border pixel $border_width
+    [class="^leagueclient.exe$"] border pixel $border_width
+    [class="^leagueclientux.exe$"] border pixel $border_width
+    [app_id="^chrome$"] border pixel $border_width
+}
+
+font pango:Maple Mono NF CN Bold 12
+titlebar_padding 4 2
+
+title_align left
+
+# set $title_text <span font_desc="Pixel 12"> %title</span>
+#
+# for_window {
+#     [app_id=".*"] title_format $title_text
+# }
+
+# >> Colors
+# class                   border  bg      text    ind     child_border
+client.focused            "$xbg"  "$xbg"  "$c6"  "$xbg"  "$xbg"
+client.focused_inactive   "$xbg"  "$xbg"  "$x8"   "$xbg"  "$xbg"
+client.focused_tab_title  "$xbg"  "$xbg"  "$x8"
+client.unfocused          "$xbg"  "$xbg"  "$x8"   "$xbg"  "$xbg"
+client.urgent             "$xbg"  "$xbg"  "$x1"   "$xbg"  "$xbg"
+client.placeholder        "$xbg"  "$xbg"  "$x8"   "$xbg"  "$xbg"
+client.background                 "$xbg"
+
+# >> Gaps
+gaps outer 0
+gaps vertical 0
+
+# >> Cursor
+# Name of the cursor theme directory in ~/.icons
+set $cursor_theme Bibata-Modern-Ice
+set $cursor_size 40
+
+seat seat0 xcursor_theme $cursor_theme $cursor_size
+
+# >> GTK
+# https://github.com/swaywm/sway/wiki/GTK-3-settings-on-Wayland#setting-values-in-gsettings
+exec {
+    gsettings set org.gtk.Settings.FileChooser window-size '(1200, 700)'
+    gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3'
+    gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'
+    gsettings set org.gnome.desktop.interface font-name 'Google Sans Medium 14'
+    gsettings set org.gnome.desktop.interface cursor-theme $cursor_theme
+    gsettings set org.gnome.desktop.interface cursor-size $cursor_size
+    # gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+}
+
+# >> Misc
+show_marks no
+
+# vim:set ft=conf:

@@ -1,0 +1,7 @@
+#!/bin/sh
+export PATH="${I3_EWW_ROOT:-$HOME/.config/i3-eww}/scripts:$PATH"
+
+sleep 1
+eww_root="${I3_EWW_ROOT:-$HOME/.config/i3-eww}"
+"$eww_root/scripts/eww" kill >/dev/null 2>&1 || true
+exec "$eww_root/scripts/init"

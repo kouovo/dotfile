@@ -1,0 +1,24 @@
+# Open document in fit-width mode by default
+set adjust-open "best-fit"
+set page-padding 5
+# One page per row by default
+set pages-per-row 1
+
+#stop at page boundries
+set scroll-page-aware "true"
+set scroll-full-overlap 0.01
+set scroll-step 50
+
+#zoom settings
+set guioptions ""
+
+set render-loading "false"recolor
+set scroll-step 50
+
+set selection-clipboard clipboard
+
+set database "sqlite"
+
+
+
+

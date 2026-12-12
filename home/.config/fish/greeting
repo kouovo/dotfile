@@ -1,0 +1,55 @@
+#!/usr/bin/env python
+import os
+import random
+
+# This script needs to run inside a kitty terminal for the gif to be displayed.
+gif_path = random.choice(("~/pics/cc.gif", "~/pics/gg.gif"))
+
+# ANSI escape codes for text styling
+RED = '\033[91m'
+GREEN = '\033[92m'
+YELLOW = '\033[93m'
+BLUE = '\033[94m'
+MAGENTA = '\033[95m'
+CYAN = '\033[96m'
+BOLD = '\033[1m'
+ITALIC = '\033[3m'
+RESET = '\033[0m'
+
+def print_centered(text, color='', bold=False, italic=False):
+    terminal_width = os.get_terminal_size().columns
+
+    style = ""
+    if bold:
+        style += BOLD
+    if italic:
+        style += ITALIC
+
+    print(f"{style}{color}"+('{:^'+str(terminal_width)+'}').format(text)+RESET)
+
+os.system('tput clear')
+
+os.system(f'kitty +kitten icat --engine=auto {gif_path}')
+fastfetch_lines = os.popen(
+        'fastfetch --logo none --structure Title:Separator:LocalIp:Memory:Disk:Kernel:Packages:Uptime --pipe'
+).read().splitlines()
+
+if fastfetch_lines:
+    block_width = max(map(len, fastfetch_lines))
+    left_padding = max(0, (os.get_terminal_size().columns - block_width) // 2)
+
+    for line in fastfetch_lines:
+        label, separator, value = line.partition(':')
+        if separator:
+            line = f'{BOLD}{label}{RESET}{separator}{value}'
+        print(' ' * left_padding + line)
+# print()
+# print_centered('心静如空    ', color=CYAN)
+# print_centered('ἀ- ("without") + ταραχή ("disturbance")', color=YELLOW)
+# print()
+# print_centered('A state of mind unshaken by noise,')
+# print_centered('where desire loosens and fear falls quiet.')
+# print()
+# print_centered('let the stars move; stay still within', color=MAGENTA, italic=True)
+# print_centered('peace is not found, it is practiced', color=MAGENTA, italic=True)
+# print()

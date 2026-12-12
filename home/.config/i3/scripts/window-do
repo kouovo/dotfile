@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Focus a matching window, or spawn it if none exists.
+
+Usage: window-do <class|instance|title> <pattern> <spawn command...>
+
+i3 does not treat single quotes as quoting, so callers must not nest
+quoted criteria strings. Pattern is a case-insensitive regex substring.
+"""
+
+import re
+import shlex
+import subprocess
+import sys
+
+import i3ipc
+
+if len(sys.argv) < 4:
+    raise SystemExit(
+        f"Usage: {sys.argv[0]} <class|instance|title> <pattern> <spawn command...>"
+    )
+
+kind, pattern, spawn = sys.argv[1], sys.argv[2], sys.argv[3:]
+if kind not in {"class", "instance", "title"}:
+    raise SystemExit(f"Unknown matcher {kind!r}; use class, instance, or title")
+
+try:
+    regex = re.compile(pattern, re.IGNORECASE)
+except re.error as err:
+    raise SystemExit(f"Invalid pattern {pattern!r}: {err}") from err
+
+
+def value(con):
+    if kind == "class":
+        return con.window_class or ""
+    if kind == "instance":
+        return con.window_instance or ""
+    return con.name or ""
+
+
+i3 = i3ipc.Connection()
+for con in i3.get_tree().descendants():
+    if not con.window:
+        continue
+    if regex.search(value(con)):
+        con.command("focus")
+        raise SystemExit(0)
+
+subprocess.run(
+    ["i3-msg", "exec --no-startup-id " + " ".join(shlex.quote(part) for part in spawn)],
+    stdout=subprocess.DEVNULL,
+    check=False,
+)

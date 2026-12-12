@@ -1,0 +1,14 @@
+#!/bin/sh
+
+config_dir="${I3_EWW_CONFIG:-${I3_EWW_ROOT:-$HOME/.config/i3-eww}}"
+export I3_EWW_ROOT="${I3_EWW_ROOT:-$config_dir}"
+export PATH="$config_dir/scripts:$PATH"
+
+for eww_bin in /usr/bin/eww /usr/sbin/eww; do
+    if [ -x "$eww_bin" ] && [ "$eww_bin" != "$0" ]; then
+        exec "$eww_bin" --config "$config_dir" "$@"
+    fi
+done
+
+echo "i3-eww: eww binary not found" >&2
+exit 127

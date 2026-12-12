@@ -1,0 +1,3 @@
+# Patch for rime-ice's default.yaml (keep upstream files untouched so `git pull` stays clean)
+patch:
+  menu/page_size: 9

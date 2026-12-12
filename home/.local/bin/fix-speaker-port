@@ -1,0 +1,13 @@
+#!/bin/bash
+# Force the built-in speakers as the default sink after HDMI is connected
+# (run by fix-speaker.service).
+sleep 2
+
+# Find the built-in analog sound card
+SINK=$(pactl list sinks short | grep -i "analog-stereo" | grep -v hdmi | awk '{print $2}')
+
+if [ -n "$SINK" ]; then
+    # Force the speaker port
+    pactl set-sink-port "$SINK" analog-output-speaker
+    pactl set-default-sink "$SINK"
+fi

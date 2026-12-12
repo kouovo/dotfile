@@ -1,0 +1,43 @@
+# i3-compatible appearance settings copied from Sway.
+# SwayFX-only shadows, blur, corner radius, titlebar_border_thickness,
+# cursor, GTK settings, and gaps are intentionally omitted.
+# Wallpaper is set by feh from the i3 autostart file.
+
+# Keep normal borders/title bars by default, with the original zero-width edge.
+set $border_width 2
+default_border normal $border_width
+default_floating_border normal $border_width
+
+# Disable the title bar for selected X11 windows.
+for_window [class="^zenity$"] border pixel $border_width
+for_window [class="^vpn$"] border pixel $border_width
+for_window [instance="^editor$"] border pixel $border_width
+for_window [class="^org$"] border pixel $border_width
+for_window [class="firefox"] border pixel $border_width
+for_window [class="Chromium"] border pixel $border_width
+for_window [class="^org.qutebrowser.qutebrowser$"] border pixel $border_width
+for_window [title=".* is sharing your screen."] border pixel $border_width
+for_window [class="firefox" title="Firefox — Sharing Indicator"] border pixel $border_width
+for_window [class="gimp-2.99" title="GIMP Startup"] border pixel $border_width
+for_window [class="com.github.maoschanz.drawing"] border pixel $border_width
+for_window [class="^battle.net.exe$"] border pixel $border_width
+for_window [class="^steam$"] border pixel $border_width
+for_window [class="^leagueclient.exe$"] border pixel $border_width
+for_window [class="^leagueclientux.exe$"] border pixel $border_width
+for_window [class="^chrome$"] border pixel $border_width
+
+# i3 supports Pango title formatting, but not Sway's titlebar_padding.
+font Baro LineThree 32
+font pango:Baro LineThree 32
+title_align left
+
+# i3 has no Sway's titlebar_padding directive.
+
+# Pango markup is supported by i3's title_format. Use X11's WM_CLASS
+# criterion; app_id is Sway-only.
+set $title_text "<span font_desc='Pixel 26'> %title</span>"
+for_window [class=".*"] title_format $title_text
+
+show_marks no
+
+# vim:set ft=conf:

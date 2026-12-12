@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Keep selected X11 applications on the first XKB layout."""
+
+import shutil
+import subprocess
+
+import i3ipc
+
+FORCE_ENGLISH = {
+    "Sxiv",
+    "Nsxiv",
+    "mpv",
+    "htop",
+    "btop",
+    "ncmpcpp",
+    "scratchpad",
+    "org.pwmt.zathura",
+    "org.qutebrowser.qutebrowser",
+}
+
+xkb_switch = shutil.which("xkb-switch")
+if xkb_switch is None:
+    # xkb-switch is the X11 equivalent needed for per-window layout changes.
+    raise SystemExit(0)
+
+try:
+    layouts = subprocess.check_output(
+        ["setxkbmap", "-query"], text=True, stderr=subprocess.DEVNULL
+    )
+except (FileNotFoundError, subprocess.CalledProcessError):
+    raise SystemExit(0)
+
+layout_line = next(
+    (line.split(":", 1)[1].strip() for line in layouts.splitlines() if line.startswith("layout:")),
+    "",
+)
+layout_names = [name.strip() for name in layout_line.split(",") if name.strip()]
+if len(layout_names) < 2:
+    # With only "us" configured, there is nothing to switch.
+    raise SystemExit(0)
+
+
+def get_layout():
+    try:
+        return subprocess.check_output([xkb_switch, "-p"], text=True).strip()
+    except (subprocess.CalledProcessError, OSError):
+        return ""
+
+
+def set_layout(layout):
+    subprocess.run([xkb_switch, "-s", layout], check=False)
+
+
+def is_forced(container):
+    return container.window_class in FORCE_ENGLISH or container.window_instance in FORCE_ENGLISH
+
+
+i3 = i3ipc.Connection()
+previous_forced = False
+restore_layout = ""
+
+
+def on_window_focus(_i3, event):
+    global previous_forced, restore_layout
+
+    current_forced = is_forced(event.container)
+    current_layout = get_layout()
+    english = layout_names[0]
+
+    if current_forced:
+        if current_layout != english:
+            if not previous_forced:
+                restore_layout = current_layout
+            set_layout(english)
+        elif not previous_forced:
+            restore_layout = ""
+    elif previous_forced and restore_layout:
+        set_layout(restore_layout)
+        restore_layout = ""
+
+    previous_forced = current_forced
+
+
+i3.on("window::focus", on_window_focus)
+i3.main()

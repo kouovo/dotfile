@@ -1,0 +1,116 @@
+window .bottom-bar-wrapper {
+  background: $xbg;
+}
+
+window .bottom-bar {
+  .status-box {
+    color: $xfg;
+    border-radius: dpi(4px);
+    padding-top: dpi(1px);
+    border-bottom: dpi(1px) solid transparent;
+    font-family: $font_sans;
+    font-size: dpi(5pt);
+    font-weight: 700;
+    padding-left: dpi(2px);
+    padding-right: dpi(2px);
+    transition: border-color 0.3s;
+
+    &:hover {
+      border-bottom-color: $xfg;
+    }
+  }
+
+  .left-buttons {
+    background: $xbg;
+    border-radius: $sidebar_corner_radius $sidebar_corner_radius 0 0;
+
+    .button {
+      &:last-child {
+        border-top-right-radius: $sidebar_corner_radius;
+      }
+    }
+
+  }
+
+  .right-buttons {
+    background: $xbg;
+    border-radius: $sidebar_corner_radius $sidebar_corner_radius 0 0;
+
+    .button {
+      &:first-child {
+        border-top-left-radius: $sidebar_corner_radius;
+      }
+    }
+  }
+
+  .button {
+    font-size: dpi(6pt);
+    font-family: $font_sans;
+    transition-duration: 0.3s;
+    border-bottom: dpi(2px) solid transparent;
+
+    &.glance {
+      color: $x1;
+
+      &:hover {
+        border-color: $x1;
+      }
+    }
+
+    &.media {
+      color: $x5;
+
+      &:hover {
+        border-color: $x5;
+      }
+
+      .volume-content {
+        padding-right: dpi(5px);
+
+        .volume-progress {
+          min-width: dpi(12px);
+          min-height: dpi(12px);
+          margin-right: dpi(5px);
+          color: $x5;
+
+          circular-progress {
+            transition: color 0.2s;
+
+            &.backdrop {
+              color: $x0;
+            }
+          }
+
+          &.muted {
+            circular-progress:not(.backdrop) {
+              color: $x8;
+            }
+          }
+        }
+      }
+    }
+
+    &.logout {
+      color: $x6;
+
+      &:hover {
+        border-color: $x6;
+      }
+    }
+  }
+
+  .current-window {
+    background: $xbg;
+    border-radius: $sidebar_corner_radius $sidebar_corner_radius 0 0;
+    padding-left: dpi(12px);
+    padding-right: dpi(12px);
+    margin-left: dpi(16px);
+    margin-right: dpi(16px);
+    font-family: $font_sans;
+
+    .desc {
+      color: $x8;
+      font-size: dpi(5pt);
+    }
+  }
+}

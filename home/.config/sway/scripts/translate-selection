@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+readonly APP_ID="huang.fy"
+readonly FY="$HOME/.local/bin/fy"
+
+is_blank() { [[ -z "${1//[[:space:]]/}" ]]; }
+
+drain_input() {
+    local _
+    while IFS= read -rsn1 -t 0.05 _; do :; done
+}
+
+wait_key() {
+    local key rest
+    drain_input
+    while :; do
+        IFS= read -rsn1 key || return 1
+        if [[ "$key" == $'\e' ]] && IFS= read -rsn1 -t 0.05 rest; then
+            drain_input
+            continue
+        fi
+        REPLY="$key"
+        return 0
+    done
+}
+
+popup() {
+    local text="${1:-}"
+
+    bind '"\C-l": kill-whole-line' 2>/dev/null
+
+    while :; do
+        clear
+        printf '\e[2m[Ctrl+L clear · Enter translate]\e[0m\n'
+        drain_input
+        # \001/\002 包住转义码，readline 才能算对提示符宽度，否则删除时残留
+        read -rep $'\001\e[1m\002translate › \001\e[0m\002' -i "$text" text || exit 0
+        is_blank "$text" && exit 0
+        clear
+
+        "$FY" "$text"
+        printf '\n\e[2m[q/Esc close · Enter new word]\e[0m'
+
+        while :; do
+            wait_key || exit 0
+            case "$REPLY" in
+            q | $'\e') exit 0 ;;
+            "")
+                text=""
+                break
+                ;;
+            esac
+        done
+    done
+}
+
+if [[ "${1:-}" == "--popup" ]]; then
+    popup "${2:-}"
+    exit 0
+fi
+
+text="$(wl-paste --no-newline --type text 2>/dev/null || true)"
+# 换行/制表符压成空格，readline 单行编辑才不会错位
+text="$(tr -s '\n\r\t' ' ' <<<"$text")"
+text="${text% }"
+
+swaymsg -q "[app_id=\"^${APP_ID}\$\"] kill" >/dev/null 2>&1 || true
+
+exec kitty --class="$APP_ID" --title=translate -e "$(realpath "$0")" --popup "$text"

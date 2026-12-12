@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+export PATH="${I3_EWW_ROOT:-$HOME/.config/i3-eww}/scripts:$PATH"
+if [[ -z "$1" ]]; then
+    echo You did not specify an action
+    exit 1
+fi
+
+action="$1"
+dock_item_json="$2"
+
+# Get needed variables from dock item json.
+# Careful of empty string fields returned by jq, they will be skipped by `read`.
+# 'null' is fine though.
+read -r identifier launcher state recently_used_con_id \
+    < <(jq -r '.identifier, .launcher, .state, .recently_used_con_id' <<< "$dock_item_json" | tr '\n' ' ')
+
+# echo identifier="$identifier"
+# echo launcher="$launcher"
+# echo state="$state"
+# echo recently_used_con_id="$recently_used_con_id"
+
+activate() {
+    if [[ "$state" == "empty" ]]; then
+        $launcher
+    else
+        i3-msg -q "[con_id=${recently_used_con_id}] focus" 2>/dev/null \
+            || i3-msg -q "[class=${identifier}] focus" 2>/dev/null
+    fi
+}
+
+close() {
+    i3-msg -q "[con_id=${recently_used_con_id}] kill" 2>/dev/null \
+        || i3-msg -q "[class=${identifier}] kill" 2>/dev/null
+}
+
+$action

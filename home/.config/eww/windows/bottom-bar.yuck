@@ -1,0 +1,242 @@
+(defwindow bottom-bar [screen]
+  :monitor screen
+  :geometry (geometry :x 0
+                      :y 0
+                      :width "100%"
+                      :anchor "bottom center")
+  :stacking "bottom"
+  :exclusive true
+  (box :class "bottom-stack"
+       :orientation "vertical"
+       :halign "fill"
+       :hexpand true
+       :space-evenly false
+       :vexpand false
+    (box :class "bottom-bar-wrapper"
+         :orientation "horizontal"
+         :halign "fill"
+         :hexpand true
+         :space-evenly false
+         :vexpand false
+      (bottom-bar))))
+
+(defwidget status-box [text class]
+  (box
+    :class "status-box ${class}"
+    :halign "center"
+    :valign "center"
+    (label
+      :text "${text}"
+      :show-truncated false
+      :halign "center"
+      :hexpand false)))
+
+(defwidget sep []
+  (status-box :class "sep" :text "/"))
+
+(defwidget truncated-status-box [text class limit]
+  (box
+    :class "status-box ${class}"
+    :halign "center"
+    :valign "center"
+    (label
+      :text "${text}"
+      :limit-width "${limit}"
+      :show-truncated true
+      :halign "center"
+      :hexpand false)))
+
+(defwidget tray-status []
+  (box
+    :class "status-box system-tray x5"
+    :halign "center"
+    :valign "center"
+    :space-evenly false
+    (label
+      :visible "${arraylength(tray-items) == 0}"
+      :text ""
+      :halign "center"
+      :hexpand false)
+    ; Keep Eww as the StatusNotifierHost while rendering clickable names.
+    (box
+      :visible false
+      (systray
+        :class "system-tray-icons"
+        :orientation "h"
+        :icon-size "${10 * get_env("EWW_SCALE")}"
+        :spacing "${6 * get_env("EWW_SCALE")}"
+        :prepend-new false))
+    (for tray-item in tray-items
+      (eventbox
+        :halign "center"
+        :class "tray-item"
+        :cursor "hand2"
+        :onclick "${eww-scripts}/tray-action activate '${tray-item.service}' '${tray-item.path}' &"
+        (label
+          :text "${tray-item.display}"
+          :halign "center"
+          :hexpand false)))))
+
+(defwidget volume-status []
+  (box
+    :class "status-box volume x3"
+    :halign "center"
+    :valign "center"
+    :space-evenly false
+    (label
+      :text "VOL ${volume}%"
+      :halign "center"
+      :hexpand false)))
+
+(defwidget bottom-bar []
+  (box :orientation "horizontal"
+       :class "bottom-bar"
+       :halign "fill"
+       :hexpand true
+       :vexpand false
+       :space-evenly false
+    (centerbox
+      :halign "fill"
+      :hexpand true
+      :vexpand false
+      (box
+        :class "left-side"
+        :halign "fill"
+        :hexpand true
+        :space-evenly false
+      (box
+        :class "left-buttons"
+        :halign "start"
+        :hexpand false
+        :space-evenly false
+        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        (eventbox
+          :halign "baseline"
+          :class "button logout x2"
+          :cursor "hand2"
+          :onclick "${eww-scripts}/manage show powermenu"
+          (status-box
+            :class "battery-status x2"
+            :text "${charger ? "CHG" : "BAT"} ${round(EWW_BATTERY.total_avg, 1)}%"))
+        (sep)
+        (eventbox
+          :halign "baseline"
+          :class "button media x3 ${media-json.status}"
+          :cursor "hand2"
+          :onscroll "[ '{}' = 'up' ] && swaymsg -q 'exec $cmd_volume_raise' || swaymsg -q 'exec $cmd_volume_lower'"
+          :onmiddleclick "swaymsg -q 'exec $cmd_volume_mute'"
+          :onrightclick "swaymsg '[app_id=\"org.pulseaudio.pavucontrol$\"] focus' || pavucontrol &"
+          (volume-status))
+        (sep)
+        (truncated-status-box
+          :class "now-playing x4"
+          :limit 42
+          :text "${media-json.artist} - ${media-json.title}")
+        (sep)
+        (tray-status)
+        )
+      ; Window title: hugs the fixed center group, grows to the left.
+      (box
+        :class "current-window-title"
+        :halign "end"
+        :hexpand true
+        :space-evenly false
+        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        (truncated-status-box
+          :class "title x7"
+          :limit 60
+          :text "${current-window-json.title}")
+        (sep)))
+      ; Center: only the workspace dots, so they sit exactly at the screen center.
+      (box
+        :class "current-window"
+        :halign "center"
+        :valign "end"
+        :vexpand false
+        :hexpand false
+        :space-evenly false
+        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        ; Zero-width labels on both sides give the dots the same height as the text.
+        (box :class "status-box strut" (label :text ""))
+        (workspaces)
+        (box :class "status-box strut" (label :text "")))
+      (box
+        :class "right-side"
+        :halign "fill"
+        :hexpand true
+        :space-evenly false
+      ; Date / time: hug the workspace dots on the right.
+      (box
+        :class "current-window clock"
+        :halign "start"
+        :valign "end"
+        :hexpand false
+        :space-evenly false
+        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        (sep)
+        (eventbox
+          :halign "baseline"
+          :class "button tasks x9"
+          :cursor "hand2"
+          (status-box
+            :class "date x9"
+            :text "${date-json.year}/${date-json.month_number}/${date-json.month_day_number}"))
+        (sep)
+        (eventbox
+          :halign "baseline"
+          :class "button glance x10"
+          :cursor "hand2"
+          :onrightclick "swaymsg 'exec $menu' &"
+          (status-box
+            :class "time x10"
+            :text "${date-json.hour}:${date-json.min}")))
+      ; Pomodoro: hugs the clock, grows to the right.
+      (box
+        :class "pomo-wrapper"
+        :halign "start"
+        :hexpand true
+        :space-evenly false
+        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        ; Hidden while pomo is not running; the wrapper stays to keep the layout.
+        (box :visible {pomo-json.state != "off"} (sep))
+        (eventbox
+          :visible {pomo-json.state != "off"}
+          :halign "baseline"
+          :class "button pomo x14 ${pomo-json.state}"
+          :cursor "hand2"
+          :onclick "~/.config/sway/scripts/pomo toggle &"
+          :onrightclick "~/.config/sway/scripts/pomo pause &"
+          (status-box
+            :class "pomo x14 ${pomo-json.state}"
+            :text "${pomo-json.text}"))
+        )
+      (overlay
+        :halign "end"
+        (box
+          :class "right-buttons"
+          :halign "end"
+          :hexpand false
+          :space-evenly false
+          :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+          (box :width 58)
+          (status-box
+            :class "metric cpu x11"
+            :text "CPU ${round(EWW_CPU.avg, 1)}%")
+          (sep)
+          (status-box
+            :class "metric mem x12"
+            :text "MEM ${round(EWW_RAM.used_mem_perc, 1)}%")
+          (sep)
+          (status-box
+            :class "metric temperature x13"
+            :text "TEMP ${round(EWW_TEMPS.CORETEMP_PACKAGE_ID_0, 1)}°C")
+          (sep)
+          (status-box
+            :class "metric disk x15"
+            :text "DISK ${round(EWW_DISK["/"].used / 1000000000, 1)}G | ${round(EWW_DISK["/"].total / 1000000000, 1)}G"))
+      ))
+    )
+  )
+)
+
+(defvar current-window-json '{ "title": "Desktop", "desc": "" }') ; Updated by sway-current-window.py

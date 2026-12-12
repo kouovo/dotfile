@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+
+# Print registered StatusNotifierItems as JSON for the clickable Eww labels.
+# Eww still owns the hidden systray widget, so it remains the StatusNotifierHost.
+
+# Only these resolved titles are shown on the bar.
+allowed_names=(
+  "QQ"
+  "Weixin"
+  "Grok Bot"
+)
+
+is_allowed() {
+  local name="$1"
+  local allowed
+  for allowed in "${allowed_names[@]}"; do
+    [[ "$name" == "$allowed" ]] && return 0
+  done
+  return 1
+}
+
+watcher_property=$(busctl --user get-property \
+  org.kde.StatusNotifierWatcher \
+  /StatusNotifierWatcher \
+  org.kde.StatusNotifierWatcher \
+  RegisteredStatusNotifierItems 2>/dev/null) || exit 0
+
+mapfile -t items < <(
+  printf '%s\n' "$watcher_property" |
+    grep -o '"[^"]*"' |
+    tr -d '"'
+)
+
+read_string_property() {
+  local service="$1"
+  local object_path="$2"
+  local property="$3"
+  local result
+
+  result=$(busctl --user get-property "$service" "$object_path" \
+    org.kde.StatusNotifierItem "$property" 2>/dev/null) || true
+  sed -n 's/^s "\(.*\)"$/\1/p' <<<"$result"
+}
+
+read_tooltip_title() {
+  local service="$1"
+  local object_path="$2"
+  local result
+
+  result=$(busctl --user get-property "$service" "$object_path" \
+    org.kde.StatusNotifierItem ToolTip 2>/dev/null) || true
+  sed -n 's/^(sa(iiay)ss) "[^"]*" [0-9][0-9]* "\(.*\)" ".*"$/\1/p' <<<"$result"
+}
+
+read_flatpak_name() {
+  local service="$1"
+  local cgroup
+  local app_id
+  local location
+  local desktop_file
+  local name
+
+  command -v flatpak >/dev/null 2>&1 || return
+  cgroup=$(busctl --user status "$service" 2>/dev/null | sed -n 's/^CGroup=//p') || true
+  app_id=$(sed -n 's#.*app-flatpak-\(.*\)-[0-9][0-9]*\.scope.*#\1#p' <<<"$cgroup")
+  [[ -n "$app_id" ]] || return
+
+  location=$(flatpak info --show-location "$app_id" 2>/dev/null) || return
+  for desktop_file in "$location"/export/share/applications/*.desktop; do
+    [[ -f "$desktop_file" ]] || continue
+    name=$(sed -n 's/^Name=//p' "$desktop_file" | head -n 1)
+    if [[ -n "$name" ]]; then
+      printf '%s\n' "$name"
+      return
+    fi
+  done
+}
+
+items_json=()
+declare -A seen=()
+
+for item in "${items[@]}"; do
+  [[ -z "$item" ]] && continue
+
+  if [[ "$item" == */* ]]; then
+    service="${item%%/*}"
+    object_path="/${item#*/}"
+  else
+    service="$item"
+    object_path="/StatusNotifierItem"
+  fi
+
+  status=$(read_string_property "$service" "$object_path" Status)
+  [[ "$status" == "Passive" ]] && continue
+
+  title=$(read_string_property "$service" "$object_path" Title)
+  id=$(read_string_property "$service" "$object_path" Id)
+  tooltip_title=$(read_tooltip_title "$service" "$object_path")
+
+  # Some applications expose their technical Id as Title (e.g. WeChat's
+  # "wechat") but provide a friendlier name in the tooltip ("Weixin").
+  if [[ -n "$tooltip_title" && (-z "$title" || "$title" == "$id") ]]; then
+    title="$tooltip_title"
+  fi
+  [[ -z "$title" ]] && title=$(read_flatpak_name "$service")
+  [[ -z "$title" ]] && title="$id"
+  [[ -z "$title" ]] && continue
+  is_allowed "$title" || continue
+
+  # Keep one entry per application and avoid duplicate labels.
+  if [[ -n "${seen[$title]+x}" ]]; then
+    continue
+  fi
+  seen["$title"]=1
+  items_json+=("$(jq -cn \
+    --arg name "$title" \
+    --arg service "$service" \
+    --arg path "$object_path" \
+    '{name: $name, service: $service, path: $path}')")
+done
+
+if ((${#items_json[@]})); then
+  printf '%s\n' "${items_json[@]}" | jq -sc '
+    to_entries
+    | map(
+        .value + {
+          display: (if .key == 0 then .value.name else " · " + .value.name end)
+        }
+      )
+  '
+else
+  printf '[]\n'
+fi

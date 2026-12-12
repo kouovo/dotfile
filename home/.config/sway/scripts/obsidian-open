@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Native Wayland Obsidian cannot steal focus: Electron's xdg-activation token
+# is incomplete, so focus_on_window_activation never fires. Focus first so
+# the already-running instance can read the clipboard (web clipper).
+
+if [[ -z "${SWAYSOCK:-}" ]]; then
+  shopt -s nullglob
+  for sock in /run/user/"$(id -u)"/sway-ipc.*.sock; do
+    export SWAYSOCK="$sock"
+    break
+  done
+  shopt -u nullglob
+fi
+
+if [[ -n "${SWAYSOCK:-}" ]] && swaymsg -q '[app_id="obsidian"] focus' 2>/dev/null; then
+  # Wait for wl_keyboard.enter so the client is allowed to read the clipboard.
+  sleep 0.2
+fi
+
+exec /usr/bin/flatpak run \
+  --branch=stable \
+  --arch=x86_64 \
+  --command=obsidian.sh \
+  --file-forwarding \
+  md.obsidian.Obsidian @@u "$@" @@

@@ -1,0 +1,129 @@
+#!/bin/sh
+set -u
+
+# Run i3 in a nested X server without starting session daemons from autostart.
+# Eww is included by default; pass --no-eww for a bare i3 test.
+with_eww=true
+case "${1:-}" in
+"") ;;
+--eww) with_eww=true ;;
+--no-eww) with_eww=false ;;
+*)
+    printf 'usage: %s [--eww|--no-eww]\n' "$0" >&2
+    exit 2
+    ;;
+esac
+
+config_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+test_dir=$(mktemp -d "${TMPDIR:-/tmp}/i3-test.XXXXXX")
+xephyr_pid=
+i3_pid=
+eww_init_pid=
+eww_root=
+picom_pid=
+
+cleanup() {
+    if [ -n "$eww_init_pid" ]; then
+        kill "$eww_init_pid" 2>/dev/null || true
+    fi
+    if [ -n "$eww_root" ]; then
+        env -u SWAYSOCK -u I3SOCK -u WAYLAND_DISPLAY \
+            DISPLAY=:1 XDG_SESSION_TYPE=x11 \
+            I3_EWW_ROOT="$eww_root" I3_CONFIG_DIR="$test_dir" \
+            "$eww_root/scripts/eww" kill >/dev/null 2>&1 || true
+        pkill -f -- "$eww_root/scripts/" >/dev/null 2>&1 || true
+    fi
+    if [ -n "$i3_pid" ]; then
+        kill "$i3_pid" 2>/dev/null || true
+    fi
+    if [ -n "$picom_pid" ]; then
+        kill "$picom_pid" 2>/dev/null || true
+    fi
+    if [ -n "$xephyr_pid" ]; then
+        kill "$xephyr_pid" 2>/dev/null || true
+    fi
+    rm -rf "$test_dir"
+}
+trap cleanup 0 2 15
+
+cp -a "$config_dir"/. "$test_dir"/
+sed -i '/^[[:space:]]*include[[:space:]]\+autostart[[:space:]]*$/d' "$test_dir/config"
+
+if [ "$with_eww" = true ]; then
+    # Keep Eww isolated in the temporary test directory too.
+    eww_root="$test_dir/i3-eww"
+    cp -a "$config_dir/../i3-eww" "$eww_root"
+    sed -i \
+        "s|^[[:space:]]*include[[:space:]]\+\.\./i3-eww/modes[[:space:]]*$|include $eww_root/modes|" \
+        "$test_dir/config"
+else
+    sed -i '\|^[[:space:]]*include[[:space:]]\+\.\./i3-eww/modes[[:space:]]*$|d' "$test_dir/config"
+fi
+
+# Sway usually owns Mod4, so use Alt inside the nested i3 session.
+sed -i 's/^set \$mod Mod4$/set $mod Mod1/' "$test_dir/keys"
+
+# Point helper commands at this checkout even when it has not been stowed to
+# ~/.config yet.
+python3 - "$test_dir/globals" "$config_dir/scripts" "${eww_root:+$eww_root/scripts}" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+scripts = sys.argv[2]
+eww_scripts = sys.argv[3]
+lines = []
+for line in path.read_text().splitlines():
+    if line.startswith("set $i3 "):
+        line = f"set $i3 {scripts}"
+    elif line.startswith("set $eww ") and eww_scripts:
+        line = f"set $eww {eww_scripts}"
+    elif line.startswith("set $menu "):
+        line = f"set $menu {scripts}/rofi-i3"
+    elif line.startswith("set $cmd_nightmode "):
+        line = f"set $cmd_nightmode {scripts}/nightmode start 3700"
+    elif line.startswith("set $cmd_nightmode_toggle "):
+        line = f"set $cmd_nightmode_toggle {scripts}/nightmode toggle 3700"
+    lines.append(line)
+path.write_text("\n".join(lines) + "\n")
+PY
+
+Xephyr :1 -screen 1920x1000 -br -ac -noreset -glamor -fakescreenfps 60 &
+xephyr_pid=$!
+sleep 1
+
+if [ "$with_eww" = true ] && command -v picom >/dev/null 2>&1; then
+    # Xephyr's GLX path can busy-loop; use XRender for the nested test.
+    env -u SWAYSOCK -u I3SOCK -u WAYLAND_DISPLAY \
+        DISPLAY=:1 XDG_SESSION_TYPE=x11 \
+        picom --config "$config_dir/../picom/picom.conf" --backend xrender >"$test_dir/picom.log" 2>&1 &
+    picom_pid=$!
+    sleep 1
+    if ! kill -0 "$picom_pid" 2>/dev/null; then
+        printf '%s\n' 'warning: picom failed to start; transparent Eww windows will not render correctly' >&2
+        cat "$test_dir/picom.log" >&2
+        picom_pid=
+    fi
+elif [ "$with_eww" = true ]; then
+    printf '%s\n' 'warning: picom is not installed; transparent Eww windows will not render correctly' >&2
+fi
+
+if [ "$with_eww" = true ]; then
+    # Run i3 in the background so Eww can be started after its IPC is ready.
+    env -u SWAYSOCK -u I3SOCK -u WAYLAND_DISPLAY \
+        DISPLAY=:1 XDG_SESSION_TYPE=x11 \
+        i3 -c "$test_dir/config" &
+    i3_pid=$!
+    sleep 1
+
+    env -u SWAYSOCK -u I3SOCK -u WAYLAND_DISPLAY \
+        DISPLAY=:1 XDG_SESSION_TYPE=x11 \
+        I3_EWW_ROOT="$eww_root" I3_CONFIG_DIR="$test_dir" \
+        "$eww_root/scripts/init" &
+    eww_init_pid=$!
+    wait "$i3_pid"
+else
+    env -u SWAYSOCK -u I3SOCK -u WAYLAND_DISPLAY \
+        DISPLAY=:1 XDG_SESSION_TYPE=x11 \
+        i3 -c "$test_dir/config"
+fi

@@ -1,0 +1,58 @@
+# >> Run with every reload
+exec_always {
+    # Xwayland app settings
+    xrdb ~/.Xdefaults
+}
+
+# >> Run once on login
+exec {
+    # Set theme env vars for this session
+    export QT_QPA_PLATFORMTHEME=xdgdesktopportal
+    export QT_QPA_PLATFORMTHEME_QT6=xdgdesktopportal
+    export XDG_CURRENT_DESKTOP=sway
+    export XDG_SESSION_DESKTOP=sway
+    export XDG_SESSION_TYPE=wayland
+
+    # Sway does not set DISPLAY/WAYLAND_DISPLAY in the systemd user environment
+    # See FS#63021
+    # Adapted from xorg's 50-systemd-user.sh, which achieves a similar goal.
+    # - systemd
+    systemctl --user import-environment DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME QT_QPA_PLATFORMTHEME_QT6 QT_IM_MODULE QT_WAYLAND_DECORATION GTK_THEME
+    systemctl --user start sway-session.target
+    # - non-systemd
+    dbus-update-activation-environment --systemd DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME QT_QPA_PLATFORMTHEME_QT6 QT_IM_MODULE QT_WAYLAND_DECORATION GTK_THEME
+
+    # Prevents GTK apps from hanging for 15-20 sec before launching
+    # dbus-update-activation-environment --systemd
+
+    # Enable screensharing (Arch)
+    # PipeWire/WirePlumber are managed by systemd user services.
+    # systemctl --user start xdg-desktop-portal-wlr.service
+
+    # Notifications
+    dunst
+
+    # Eww stuff
+    $eww/init
+
+    # Other daemons
+    $sway/battery-notifications
+    $sway/xkb-layout-notifications
+    # Smart english layout
+    # Switch to english keyboard layout for some windows and restore the old
+    # layout afterwards. Configuration is in the script itself.
+    $sway/smart-english-layout
+    # Fix Awakened PoE Trade (somewhat)
+    # $sway/fix-awakened-poe-trade
+
+    $cmd_nightmode
+
+    # Terminal = tmux: open the kitty window attached to tmux session "main"
+    $term_tmux
+}
+
+# exec_always --no-startup-id darkman run
+exec --no-startup-id fcitx5 -d
+exec wl-paste --type text --watch cliphist store
+exec wl-paste --type image --watch cliphist store
+# vim:set ft=conf:

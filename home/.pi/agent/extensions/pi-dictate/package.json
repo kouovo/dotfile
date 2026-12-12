@@ -1,0 +1,11 @@
+{
+  "name": "pi-dictate",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Minimal voice dictation for pi (fork of amosblomqvist/pi-dictate, Volcengine ASR)",
+  "license": "MIT",
+  "pi": {
+    "extensions": ["./index.ts"]
+  }
+}

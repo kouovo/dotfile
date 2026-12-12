@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Print current throughput for the clash TUN, falling back to the default route.
+# EWW_NET is not used: it often stays at 0, and bytes/s / 1e6 rounds to 0.0MB/s.
+
+set -euo pipefail
+
+iface=""
+if [[ -d /sys/class/net/Mihomo ]]; then
+    iface=Mihomo
+else
+    iface="$(ip -o route show default 2>/dev/null | awk '{print $5; exit}')"
+    iface="${iface:-wlan0}"
+fi
+
+stats="/sys/class/net/${iface}/statistics"
+if [[ ! -r "${stats}/rx_bytes" ]]; then
+    echo "NET —"
+    exit 0
+fi
+
+rx="$(<"${stats}/rx_bytes")"
+tx="$(<"${stats}/tx_bytes")"
+now="$(date +%s%N)"
+state="${XDG_RUNTIME_DIR:-/tmp}/eww-net-${iface}"
+
+fmt() {
+    awk -v b="$1" 'BEGIN {
+        if (b < 0) b = 0
+        if (b >= 1000000) printf "%.1fMB/s", b / 1000000
+        else if (b >= 1000) printf "%.0fKB/s", b / 1000
+        else printf "%dB/s", b
+    }'
+}
+
+text="NET 0B/s ↑ 0B/s ↓"
+if [[ -f "$state" ]]; then
+    {
+        read -r last_now last_rx last_tx
+        read -r last_text || true
+    } <"$state"
+    if [[ -n "${last_now:-}" && "$now" -gt "$last_now" ]]; then
+        down="$(awk -v n="$rx" -v l="$last_rx" -v d="$((now - last_now))" 'BEGIN { v = (n - l) * 1e9 / d; if (v < 0) v = 0; printf "%.0f", v }')"
+        up="$(awk -v n="$tx" -v l="$last_tx" -v d="$((now - last_now))" 'BEGIN { v = (n - l) * 1e9 / d; if (v < 0) v = 0; printf "%.0f", v }')"
+        text="NET $(fmt "$up") ↑ $(fmt "$down") ↓"
+    elif [[ -n "${last_text:-}" ]]; then
+        text="$last_text"
+    fi
+fi
+
+{
+    printf '%s %s %s\n' "$now" "$rx" "$tx"
+    printf '%s\n' "$text"
+} >"$state"
+echo "$text"

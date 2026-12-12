@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+source ~/.config/sway/scripts/sway-colors
+
+window_prefix="<span foreground=\"$x5\">W </span>"
+drun_prefix="<span foreground=\"$x6\">> </span>"
+run_prefix="<span foreground=\"$x2\">$ </span>"
+tmux_prefix="<span foreground=\"$x4\">T </span>"
+zoxide_prefix="<span foreground=\"$x3\">Z </span>"
+scripts=$HOME/.config/sway/scripts
+combi_prompt=">>>"
+
+# -no-sort: results stay grouped in combi-modes order (window > tmux > zoxide
+# > commands) instead of being re-ranked across modes by match score.
+rofi -show combi -no-sort \
+  -modes "combi,calc,clipboard:$HOME/.config/rofi/cliphist-rofi-img.sh,tmux:$scripts/rofi-tmux,zoxide:$scripts/rofi-zoxide" \
+  -combi-modes "window,tmux,zoxide,drun,run" \
+  -display-tmux "$tmux_prefix" \
+  -display-zoxide "$zoxide_prefix" \
+  -display-window "$window_prefix" \
+  -display-drun "$drun_prefix" \
+  -display-run "$run_prefix" \
+  -display-combi "$combi_prompt"

@@ -1,0 +1,34 @@
+@-moz-document url("about:blank"), url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+
+  html,
+  body {
+    background: #0A0A0A !important;
+  }
+
+  @media (prefers-color-scheme: light) {
+
+    html,
+    body {
+      background: #F7F7F7 !important;
+    }
+  }
+}
+
+@-moz-document regexp("moz-extension://[^/]+/static/newtab\\.html.*") {
+  #trinewtab {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #0A0A0A !important;
+  }
+
+  @media (prefers-color-scheme: light) {
+
+    html,
+    body {
+      background: #F7F7F7 !important;
+    }
+  }
+}

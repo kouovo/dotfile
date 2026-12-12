@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+
+result="$(i3-msg '[urgent=first] focus' 2>/dev/null || true)"
+if ! jq -e '.[0].success == true' >/dev/null 2>&1 <<< "$result"; then
+    i3-msg workspace back_and_forth >/dev/null
+fi

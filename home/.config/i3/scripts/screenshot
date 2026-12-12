@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+set -u
+set -o pipefail
+
+operation="${1:-save}"
+target="${2:-output}"
+screenshot_dir="${HOME}/Pictures"
+mkdir -p "$screenshot_dir"
+
+# Prefer Flameshot. Its GUI selection can be cancelled with Escape.
+# i3 is an X11 session; force Qt to use the X11 backend even if a stale
+# WAYLAND_DISPLAY is present in the environment.
+if command -v flameshot >/dev/null 2>&1; then
+    flameshot_cmd=(env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE QT_QPA_PLATFORM=xcb flameshot)
+    case "$operation:$target" in
+        save:output) "${flameshot_cmd[@]}" full -p "$screenshot_dir" ;;
+        copy:output) "${flameshot_cmd[@]}" full -c ;;
+        save:window|save:area) "${flameshot_cmd[@]}" gui -p "$screenshot_dir" ;;
+        copy:window|copy:area) "${flameshot_cmd[@]}" gui -c ;;
+        *) exit 2 ;;
+    esac
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        exit "$status"
+    fi
+    notify-send "Screenshot" "$operation $target" 2>/dev/null || true
+    exit 0
+fi
+
+# ImageMagick fallback for X11 when Flameshot is unavailable.
+if command -v import >/dev/null 2>&1; then
+    case "$target" in
+        output)
+            capture_args=(-window root)
+            ;;
+        window)
+            if command -v xdotool >/dev/null 2>&1; then
+                active_window="$(xdotool getactivewindow)"
+            else
+                active_window="$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | awk '{print $5}')"
+            fi
+            if [[ -z "$active_window" || "$active_window" == "0x0" ]]; then
+                notify-send "Screenshot" "Could not find the active window" 2>/dev/null || true
+                exit 1
+            fi
+            capture_args=(-window "$active_window")
+            ;;
+        area)
+            capture_args=()
+            ;;
+        *)
+            exit 2
+            ;;
+    esac
+
+    if [[ "$operation" == "save" ]]; then
+        file="$screenshot_dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+        import "${capture_args[@]}" "$file"
+    elif [[ "$operation" == "copy" ]]; then
+        if ! command -v xclip >/dev/null 2>&1; then
+            notify-send "Screenshot" "Install xclip for clipboard screenshots" 2>/dev/null || true
+            exit 1
+        fi
+        import "${capture_args[@]}" png:- | xclip -selection clipboard -t image/png
+    else
+        exit 2
+    fi
+
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        notify-send "Screenshot" "Could not capture $target" 2>/dev/null || true
+        exit "$status"
+    fi
+    notify-send "Screenshot" "$operation $target" 2>/dev/null || true
+    exit 0
+fi
+
+if ! command -v maim >/dev/null 2>&1 && ! command -v scrot >/dev/null 2>&1; then
+    notify-send "Screenshot" "Install maim or scrot first" 2>/dev/null || true
+    exit 1
+fi
+
+if [[ "$operation" == "save" ]]; then
+    file="$screenshot_dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+    case "$target" in
+        output)
+            if command -v maim >/dev/null 2>&1; then maim "$file"; else scrot "$file"; fi
+            ;;
+        window)
+            if command -v maim >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; then
+                maim -i "$(xdotool getactivewindow)" "$file"
+            else
+                scrot -u "$file"
+            fi
+            ;;
+        area)
+            if command -v maim >/dev/null 2>&1; then maim -s "$file"; else scrot -s "$file"; fi
+            ;;
+        *) exit 2 ;;
+    esac
+else
+    if ! command -v xclip >/dev/null 2>&1; then
+        notify-send "Screenshot" "Install xclip for clipboard screenshots" 2>/dev/null || true
+        exit 1
+    fi
+    case "$target" in
+        output)
+            if command -v maim >/dev/null 2>&1; then maim | xclip -selection clipboard -t image/png; else scrot - | xclip -selection clipboard -t image/png; fi
+            ;;
+        window)
+            if command -v maim >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; then
+                maim -i "$(xdotool getactivewindow)" | xclip -selection clipboard -t image/png
+            else
+                scrot -u - | xclip -selection clipboard -t image/png
+            fi
+            ;;
+        area)
+            if command -v maim >/dev/null 2>&1; then maim -s | xclip -selection clipboard -t image/png; else scrot -s - | xclip -selection clipboard -t image/png; fi
+            ;;
+        *) exit 2 ;;
+    esac
+fi
+
+notify-send "Screenshot" "$operation $target" 2>/dev/null || true

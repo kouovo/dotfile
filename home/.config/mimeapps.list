@@ -1,0 +1,54 @@
+[Added Associations]
+application/x-extension-htm=librewolf.desktop;
+application/x-extension-html=librewolf.desktop;
+application/x-extension-shtml=librewolf.desktop;
+application/x-extension-xht=librewolf.desktop;
+application/x-extension-xhtml=librewolf.desktop;
+application/xhtml+xml=librewolf.desktop;
+text/html=librewolf.desktop;
+video/mp4=mpv-2.desktop;
+x-scheme-handler/chrome=librewolf.desktop;
+x-scheme-handler/clash=clash-verge.desktop;
+x-scheme-handler/clash-verge=clash-verge.desktop;
+x-scheme-handler/http=librewolf.desktop;
+x-scheme-handler/https=librewolf.desktop;
+x-scheme-handler/tg=userapp-AyuGram Desktop-LA9TL3.desktop;org.telegram.desktop.desktop;
+x-scheme-handler/tonsite=userapp-AyuGram Desktop-QSVTL3.desktop;org.telegram.desktop.desktop;
+x-scheme-handler/obsidian=obsidian-open.desktop;
+
+[Default Applications]
+application/x-extension-htm=librewolf.desktop
+application/x-extension-html=librewolf.desktop
+application/x-extension-shtml=librewolf.desktop
+application/x-extension-xht=librewolf.desktop
+application/x-extension-xhtml=librewolf.desktop
+application/xhtml+xml=librewolf.desktop
+text/html=librewolf.desktop
+video/mp4=mpv-2.desktop;
+x-scheme-handler/about=librewolf.desktop
+x-scheme-handler/chrome=librewolf.desktop
+x-scheme-handler/clash=flclash-url-handler.desktop
+x-scheme-handler/clash-verge=clash-verge.desktop;
+x-scheme-handler/discord=vesktop.desktop
+x-scheme-handler/http=librewolf.desktop
+x-scheme-handler/https=librewolf.desktop
+x-scheme-handler/mihomo=sparkle.desktop
+x-scheme-handler/sparkle=sparkle.desktop
+x-scheme-handler/unknown=librewolf.desktop
+x-scheme-handler/bruno=bruno.desktop
+x-scheme-handler/figma=figma-linux.desktop
+x-scheme-handler/tg=org.telegram.desktop.desktop
+x-scheme-handler/tonsite=org.telegram.desktop.desktop
+x-scheme-handler/clash-nyanpasu=clash-nyanpasu-handler.desktop
+x-scheme-handler/ccswitch=cc-switch-handler.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+x-scheme-handler/grokbot=grok-bot.desktop
+x-scheme-handler/sand=grok-bot.desktop
+x-scheme-handler/obsidian=obsidian-open.desktop
+x-scheme-handler/clashmeta=flclash-url-handler.desktop
+x-scheme-handler/flclash=flclash-url-handler.desktop
+x-scheme-handler/cumora=cumora.desktop
+application/pdf=org.pwmt.zathura.desktop
+
+[Removed Associations]
+x-scheme-handler/obsidian=md.obsidian.Obsidian.desktop;

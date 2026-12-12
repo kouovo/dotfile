@@ -1,0 +1,10 @@
+#!/bin/sh
+# Block commits that contain secrets (this repo is public).
+# Enabled by .dotter/post_deploy.sh via `git config core.hooksPath .githooks`.
+# Bypass a false positive with `git commit --no-verify`, or add the finding's
+# fingerprint to .gitleaksignore.
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "pre-commit: gitleaks is not installed; refusing to commit (install it, or use --no-verify)." >&2
+    exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner

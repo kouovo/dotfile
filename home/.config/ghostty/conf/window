@@ -1,0 +1,24 @@
+# Window, cursor and clipboard
+window-decoration = none
+window-padding-x = 0
+window-padding-y = 0
+window-padding-balance = true
+window-padding-color = background
+window-step-resize = true
+background-opacity = 1
+
+cursor-style = block
+cursor-style-blink = false
+mouse-hide-while-typing = true
+minimum-contrast = 1
+
+copy-on-select = true
+# kitty clipboard_control: read/write clipboard + primary
+clipboard-read = allow
+clipboard-write = allow
+
+# shell-integration = fish
+# shell-integration-features = no-cursor,sudo,no-title
+
+# custom-shader = ~/.config/ghostty/shaders/cursor_lightning.glsl
+# custom-shader-animation = true

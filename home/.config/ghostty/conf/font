@@ -1,0 +1,18 @@
+# Font (mirrors kitty/font.conf)
+font-size = 17
+font-family = "Iosevka"
+font-style-bold = "Medium"
+font-style-bold-italic = "Medium Italic"
+
+# Disable ligatures
+font-feature = -calt
+font-feature = -liga
+font-feature = -dlig
+
+# CJK + Nerd Font private-use icons -> Maple Mono NF CN (kitty symbol_map)
+# font-codepoint-map = U+3000-U+30FF,U+3400-U+4DBF,U+4E00-U+9FFF,U+FF00-U+FFEF=Maple Mono NF CN
+font-codepoint-map = U+E000-U+F8FF,U+F0000-U+FFFFF=Maple Mono NF CN
+
+# tmux window index symbols (tmux/conf/skin.conf win_icon): JuliaMono draws
+# them all at one size (installed in ~/.local/share/fonts/JuliaMono)
+font-codepoint-map = U+26B3,U+26B9,U+260D,U+2B17,U+273E,U+29D6,U+25C8,U+2A33,U+29CB,U+26ED,U+26B4,U+26B6,U+260B,U+29D7,U+2723,U+2B19,U+27C1,U+2A37,U+25EC,U+232C=JuliaMono

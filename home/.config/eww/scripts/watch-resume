@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+restart="$HOME/.config/eww/scripts/restart-after-resume"
+lock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/eww-resume.lock"
+
+restart_once() {
+    (
+        # A resume signal can be delivered more than once.  Do not start
+        # competing Eww restarts if that happens.
+        flock -n 9 || exit 0
+        "$restart"
+    ) 9>"$lock"
+}
+
+# logind emits PrepareForSleep(true) before sleep and
+# PrepareForSleep(false) after the system has resumed.
+gdbus monitor \
+    --system \
+    --dest org.freedesktop.login1 \
+    --object-path /org/freedesktop/login1 |
+while IFS= read -r line; do
+    case "$line" in
+        *PrepareForSleep*false*)
+            restart_once &
+            ;;
+    esac
+done

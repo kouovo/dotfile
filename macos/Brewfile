@@ -1,0 +1,109 @@
+tap "acsandmann/tap"
+tap "asmvik/formulae"
+tap "felixkratz/formulae"
+tap "homebrew-zathura/zathura"
+tap "homebrew/services"
+tap "oven-sh/bun"
+# Code searching, linting, rewriting
+brew "ast-grep"
+# Version manager for neovim
+brew "bob"
+# Resource monitor. C++ version and continuation of bashtop and bpytop
+brew "btop"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# User-friendly command-line shell for UNIX-like operating systems
+brew "fish"
+# Plugin manager for the Fish shell
+brew "fisher"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# GitHub command-line tool
+brew "gh"
+# Open source programming language to build simple/reliable/efficient software
+brew "go"
+# Tools and libraries to manipulate images in select formats
+brew "imagemagick"
+# Handy way to save and run project-specific commands
+brew "just"
+# Lazier way to manage everything docker
+brew "lazydocker"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Scan git commits for secrets (dotfiles pre-commit hook)
+brew "gitleaks"
+# Powerful, lightweight programming language
+brew "lua"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.14"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim", args: ["HEAD"]
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
+# (dotter is not in Homebrew; install.sh downloads it)
+# Terminal multiplexer
+brew "tmux"
+# Parser generator tool
+brew "tree-sitter-cli"
+# Internet file retriever
+brew "wget"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# Simple hotkey-daemon for macOS.
+brew "asmvik/formulae/skhd"
+# A tiling window manager for macOS based on binary space partitioning.
+brew "asmvik/formulae/yabai", args: ["HEAD"]
+# Tiling window manager for macOS (yabai/skhd replacement)
+brew "acsandmann/tap/rift"
+# A window border system for macOS
+brew "felixkratz/formulae/borders"
+# Custom macOS statusbar with shell plugin, interaction and graph support
+brew "felixkratz/formulae/sketchybar"
+# PDF viewer
+brew "homebrew-zathura/zathura/zathura"
+# MuPDF backend plugin for zathura
+brew "homebrew-zathura/zathura/zathura-pdf-mupdf"
+# Incredibly fast JavaScript runtime, bundler, transpiler and package manager - all in one.
+brew "oven-sh/bun/bun"
+# Cat clone with syntax highlighting
+brew "bat"
+# Modern ls replacement
+brew "eza"
+# Terminal file manager
+brew "lf"
+# Polyglot runtime manager
+brew "mise"
+# JSON processor
+brew "jq"
+# System information tool
+brew "fastfetch"
+# RSS/Atom feed reader for the terminal
+brew "newsboat"
+# Password manager that keeps all passwords secure behind one password
+cask "1password"
+cask "1password-cli"
+# Terminal-based AI coding assistant
+cask "claude-code"
+cask "font-sf-mono"
+cask "font-sf-pro"
+# Fonts used by kitty (see ~/.config/kitty/font.conf)
+cask "font-iosevka"
+cask "font-sarasa-gothic"
+cask "font-maple-mono-nf-cn"
+cask "font-juliamono"
+# Keyboard customiser
+cask "karabiner-elements"
+# GPU-based terminal emulator
+cask "kitty"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
+# Tool that provides consistent, highly configurable symbols for apps
+cask "sf-symbols"
+# Rime input method engine
+cask "squirrel-app"
+# GPU-accelerated terminal emulator
+cask "ghostty"
+# PDF viewer for research papers
+cask "sioyek"

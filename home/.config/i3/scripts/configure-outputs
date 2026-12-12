@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# Configure the X11 output without a framebuffer transform. The X11 HiDPI
+# setting lives in i3/Xresources; xrandr scaling would enlarge a low-resolution
+# framebuffer and make text blurry. Sway calls the connector HDMI-A-1; XRandR
+# commonly calls it HDMI-1, so find the actual names instead of hard-coding
+# either spelling.
+command -v xrandr >/dev/null 2>&1 || exit 0
+
+outputs="$(xrandr --query 2>/dev/null || true)"
+external="$(awk '$1 ~ /^HDMI/ && $2 == "connected" {print $1; exit}' <<< "$outputs")"
+internal="$(awk '$1 ~ /^eDP/ && $2 == "connected" {print $1; exit}' <<< "$outputs")"
+
+if [[ -n "$external" ]]; then
+    xrandr --output "$external" --scale 1x1 --pos 0x0
+    if [[ -n "$internal" ]]; then
+        xrandr --output "$internal" --off
+    fi
+fi

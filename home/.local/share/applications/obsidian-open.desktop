@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Obsidian
+Exec={{env_var "HOME"}}/.config/sway/scripts/obsidian-open %U
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/obsidian;
+Icon=md.obsidian.Obsidian
+StartupWMClass=obsidian

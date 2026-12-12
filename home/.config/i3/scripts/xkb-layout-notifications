@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# i3 has no input IPC events. Poll xkb-switch when it is available.
+command -v xkb-switch >/dev/null 2>&1 || exit 0
+
+notif=/tmp/i3-xkb-layout-notification
+old_layout=""
+while sleep 0.2; do
+    layout="$(xkb-switch -p 2>/dev/null || true)"
+    [[ -z "$layout" || "$layout" == "$old_layout" ]] && continue
+    old_layout="$layout"
+
+    case "$layout" in
+        us) pretty="🍔 Burger" ;;
+        gr) pretty="🫒 Greek" ;;
+        *) pretty="$layout" ;;
+    esac
+    notify-send.sh -R "$notif" -u low -t 1000 "Keyboard layout" "$pretty"
+done

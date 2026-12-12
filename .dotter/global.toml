@@ -1,0 +1,100 @@
+# dotter config: a path under home/ in this repo == the same path under ~
+# Each machine selects packages in .dotter/local.toml (generated per OS by install.sh)
+
+[settings]
+# Always symlink; never render files containing {{ (lua, yuck, ...) as templates
+default_target_type = "symbolic"
+
+# Cross-platform: shells, editor, terminals, CLI tools
+[common.files]
+"home/.config/.darkmode" = "~/.config/.darkmode"
+"home/.config/bat" = "~/.config/bat"
+"home/.config/doom" = "~/.config/doom"
+"home/.config/env" = "~/.config/env"
+"home/.config/fish" = "~/.config/fish"
+"home/.config/fontconfig" = "~/.config/fontconfig"
+"home/.config/fzf" = "~/.config/fzf"
+"home/.config/ghostty" = "~/.config/ghostty"
+"home/.config/git" = "~/.config/git"
+"home/.config/go-musicfox" = "~/.config/go-musicfox"
+"home/.config/kitty" = "~/.config/kitty"
+"home/.config/lazygit" = "~/.config/lazygit"
+"home/.config/lf" = "~/.config/lf"
+"home/.config/librewolf-qute" = "~/.config/librewolf-qute"
+"home/.config/mise" = "~/.config/mise"
+"home/.config/mode_change.sh" = "~/.config/mode_change.sh"
+"home/.config/newsboat" = "~/.config/newsboat"
+"home/.config/nvim" = "~/.config/nvim"
+"home/.config/sioyek" = "~/.config/sioyek"
+"home/.config/tmux" = "~/.config/tmux"
+"home/.config/tridactyl" = "~/.config/tridactyl"
+"home/.config/zathura" = "~/.config/zathura"
+"home/.local/bin/fy" = "~/.local/bin/fy"
+"home/.zshrc" = "~/.zshrc"
+"home/zshrc.d" = "~/zshrc.d"
+# Template: the 1Password agent socket path differs per OS
+"home/.ssh/config" = { target = "~/.ssh/config", type = "template" }
+# Copied (template) so `npm login` / `npm config set` cannot write tokens into the repo
+"home/.npmrc" = { target = "~/.npmrc", type = "template" }
+
+# Linux desktop: sway/niri/eww, input method, theme switching
+[linux.files]
+"home/.config/brave-flags.conf" = "~/.config/brave-flags.conf"
+"home/.config/darkman" = "~/.config/darkman"
+"home/.config/dunst" = "~/.config/dunst"
+"home/.config/electron-flags.conf" = "~/.config/electron-flags.conf"
+"home/.config/eww" = "~/.config/eww"
+"home/.config/fcitx5" = "~/.config/fcitx5"
+"home/.config/i3" = "~/.config/i3"
+"home/.config/i3-eww" = "~/.config/i3-eww"
+"home/.config/niri" = "~/.config/niri"
+"home/.config/rofi" = "~/.config/rofi"
+"home/.config/sway" = "~/.config/sway"
+"home/.config/systemd" = "~/.config/systemd"
+"home/.config/xdg-desktop-portal" = "~/.config/xdg-desktop-portal"
+# greenclip does not expand ~, so render $HOME into it
+"home/.config/greenclip.toml" = { target = "~/.config/greenclip.toml", type = "template" }
+"home/.config/theme" = "~/.config/theme"
+"home/.local/bin/tridactyl-editor" = "~/.local/bin/tridactyl-editor"
+"home/.local/bin/url-rifle" = "~/.local/bin/url-rifle"
+"home/.local/bin/fix-speaker-port" = "~/.local/bin/fix-speaker-port"
+"home/.local/share/dark-mode.d" = "~/.local/share/dark-mode.d"
+"home/.local/share/fcitx5" = "~/.local/share/fcitx5"
+"home/.local/share/flatpak" = "~/.local/share/flatpak"
+"home/.local/share/light-mode.d" = "~/.local/share/light-mode.d"
+"home/.Xresources" = "~/.Xresources"
+# Rime patches on top of rime-ice (cloned by pre_deploy)
+"rime/default.custom.yaml" = "~/.local/share/fcitx5/rime/default.custom.yaml"
+"rime/rime_ice.custom.yaml" = "~/.local/share/fcitx5/rime/rime_ice.custom.yaml"
+"home/.config/mimeapps.list" = "~/.config/mimeapps.list"
+# GTK appearance (nwg-look settings); gtk-4.0 theme links are made by post_deploy
+"home/.config/gtk-3.0/settings.ini" = "~/.config/gtk-3.0/settings.ini"
+"home/.config/gtk-4.0/settings.ini" = "~/.config/gtk-4.0/settings.ini"
+"home/.config/xsettingsd" = "~/.config/xsettingsd"
+"home/.config/nwg-look" = "~/.config/nwg-look"
+"home/.gtkrc-2.0" = { target = "~/.gtkrc-2.0", type = "template" }
+"home/.config/user-dirs.dirs" = "~/.config/user-dirs.dirs"
+"home/.local/share/applications/mpv-2.desktop" = "~/.local/share/applications/mpv-2.desktop"
+# .desktop Exec= does not expand ~ or $HOME, so render it
+"home/.local/share/applications/obsidian-open.desktop" = { target = "~/.local/share/applications/obsidian-open.desktop", type = "template" }
+"home/.local/share/applications/wechat.desktop" = { target = "~/.local/share/applications/wechat.desktop", type = "template" }
+
+# macOS: window management, key remapping
+[macos.files]
+"home/.config/karabiner" = "~/.config/karabiner"
+"home/.config/sketchybar" = "~/.config/sketchybar"
+"home/.config/skhd/clean-empty-spaces.sh" = "~/.config/skhd/clean-empty-spaces.sh"
+"home/.config/skhd/move-cursor.sh" = "~/.config/skhd/move-cursor.sh"
+"home/.config/skhd/skhdrc" = "~/.config/skhd/skhdrc"
+# launchd plists cannot expand ~ or $HOME, so render it
+"home/.config/skhd/com.koekeishiya.skhd.plist" = { target = "~/.config/skhd/com.koekeishiya.skhd.plist", type = "template" }
+"home/.config/yabai" = "~/.config/yabai"
+# Rime (Squirrel) patches on top of rime-ice (cloned by pre_deploy)
+"rime/default.custom.yaml" = "~/Library/Rime/default.custom.yaml"
+"rime/rime_ice.custom.yaml" = "~/Library/Rime/rime_ice.custom.yaml"
+
+# AI tools: pi, claude, agents skills
+[ai.files]
+"home/.agents" = "~/.agents"
+"home/.claude" = "~/.claude"
+"home/.pi" = "~/.pi"

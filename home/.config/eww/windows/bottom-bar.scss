@@ -1,0 +1,144 @@
+window .bottom-bar-wrapper {
+  background: $tbg;
+}
+
+window .bottom-bar {
+  .status-box {
+    color: $xfg;
+    border-radius: dpi(4px);
+    padding-top: dpi(1px);
+    border-bottom: dpi(1px) solid transparent;
+    font-family: $font_sans;
+    font-size: dpi(6px);
+    font-weight: 700;
+    padding-left: dpi(2px);
+    padding-right: dpi(2px);
+    transition: border-color 0.3s;
+
+    &:hover {
+      border-bottom-color: $xfg;
+    }
+
+    &.sep:hover {
+      border-bottom-color: transparent;
+    }
+
+    // Zero-width height strut next to the workspace dots
+    &.strut {
+      padding-left: 0;
+      padding-right: 0;
+    }
+  }
+
+  .left-buttons {
+    background: $tbg;
+    border-radius: $corner_radius $corner_radius 0 0;
+
+    .button {
+      &:last-child {
+        border-top-right-radius: $corner_radius;
+      }
+    }
+  }
+
+  .right-buttons {
+    background: $tbg;
+    border-radius: $corner_radius $corner_radius 0 0;
+
+    .button {
+      &:first-child {
+        border-top-left-radius: $corner_radius;
+      }
+    }
+  }
+
+  .button {
+    font-size: dpi(5px);
+    font-family: $font_sans;
+    transition-duration: 0.3s;
+    border-bottom: dpi(2px) solid transparent;
+
+    &.glance {
+      color: $x10;
+
+      &:hover {
+        border-color: $x10;
+      }
+    }
+
+    &.tasks {
+      color: $x9;
+
+      &:hover {
+        border-color: $x9;
+      }
+    }
+
+    &.media {
+      color: $x3;
+
+      &:hover {
+        border-color: $x3;
+      }
+    }
+
+    &.logout {
+      color: $x2;
+
+      &:hover {
+        border-color: $x2;
+      }
+    }
+  }
+
+  $bottom-bar-colors: (
+    "x2": $x2,
+    "x3": $x3,
+    "x4": $x4,
+    "x5": $x5,
+    "x7": $x7,
+    "x9": $x9,
+    "x10": $x10,
+    "x11": $x11,
+    "x12": $x12,
+    "x13": $x13,
+    "x14": $x14,
+    "x15": $x15,
+  );
+
+  @each $name, $color in $bottom-bar-colors {
+    .button.#{$name},
+    .status-box.#{$name} {
+      color: $color;
+
+      &:hover {
+        border-bottom-color: $color;
+      }
+    }
+  }
+
+  .status-box.pomo {
+    &.off,
+    &.paused {
+      opacity: 0.5;
+    }
+
+    &.done,
+    &.ask {
+      color: $x2;
+    }
+  }
+
+  .current-window {
+    background: $tbg;
+    border-radius: $corner_radius $corner_radius 0 0;
+    padding-left: dpi(1px);
+    padding-right: dpi(1px);
+    font-family: $font_sans;
+
+    .desc {
+      color: $x10;
+      font-size: dpi(5px);
+    }
+  }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Socat Audio Port Forwarding
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/socat TCP4-LISTEN:6060,fork,reuseaddr TCP4:127.0.0.1:5050
+Restart=always
+
+[Install]
+WantedBy=default.target

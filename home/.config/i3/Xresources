@@ -1,0 +1,9 @@
+! Native X11 HiDPI for a 4K display (2x relative to the 96 DPI baseline).
+Xft.dpi: 192
+Xft.antialias: 1
+Xft.hinting: 1
+Xft.hintstyle: hintslight
+
+! X11 equivalent of the Sway xcursor_theme setting.
+Xcursor.theme: Bibata-Modern-Ice
+Xcursor.size: 80

@@ -1,0 +1,18 @@
+"query:Unread Articles:unread = \"yes\""
+
+# [distros]
+https://archlinux.org/feeds/news/ "~Arch Linux" archlinux distro
+https://www.archlinuxcn.org/feed/ "~Arch Linux CN" archlinux distro
+https://micronews.debian.org/feeds/feed.rss "~Debian Micronews" distro
+
+# [blog]
+https://lukesmith.xyz/rss.xml "~Luke Smith" blog
+http://www.fsf.org/news/aggregator/RSS "~FSF News"
+https://xn--gckvb8fzb.com/index.xml
+https://hamvocke.com/feed-tech.xml
+
+# [software]
+https://github.com/Jguer/yay/releases.atom ~yay git archlinux system cli
+https://rsshub.rssforever.com/github/trending/daily/javascript/en "~Git javascirpt"
+https://rsshub.rssforever.com/chlinlearn/daily-blog
+

@@ -1,0 +1,52 @@
+(defvar eww-scripts "~/.config/eww/scripts")
+
+; Status of various widgets (updated by manage script)
+
+; We are using eww to render a lockscreen and it would be unsafe to attempt to
+; authenticate as $USER since our password might leak. Thus, we are using a
+; separate password just for this lockscreen.
+; Use any ASCII printable characters (see characters 32-126 below)
+; https://theasciicode.com.ar/ascii-printable-characters/space-ascii-code-32.html
+; Limitations:
+; - The backslash "\" cannot be used
+; - Maximum 16 characters (for aesthetics: same length as flavor text)
+; - Caps Lock does not work while the lock screen input is active. You can use
+;   Shift for capitalizing characters instead.
+; The password is SCREEN_LOCK_PASSWORD in ~/.config/env/secrets.env (1Password),
+; read by scripts/input-sink-lockscreen.sh; it is not stored in this repo.
+(defvar screen-locked false)
+
+; We use charger.sh instead of EWW_BATTERY because charger status updates
+; instantly in the former vs the maximum ~2 sec delay of the latter
+(defvar charger false) ; updated by charger.sh script
+
+(defvar volume "0") ; updated by volume.sh script
+(defvar volume-muted "") ; updated by volume.sh script
+
+(defvar media-art "") ; updated by media.sh script
+(defvar media-json '{ "status": "paused", "position": "", "length": "", "artist": "N/A", "title": "N/A" }') ; updated by media.sh script
+(defvar media-progress "0") ; updated by media.sh script
+
+; Use the same interface-aware throughput monitor as the i3 Eww config.
+(defpoll net-text
+  :interval "1s"
+  :initial "NET 0B/s ↑ 0B/s ↓"
+  `"$HOME/.config/eww/scripts/net-speed"`)
+
+; Pomodoro state, read from the tmux session managed by sway/scripts/pomo.
+(defpoll pomo-json
+  :interval "1s"
+  :initial '{"text": "POMO --", "state": "off"}'
+  `"$HOME/.config/sway/scripts/pomo" status`)
+
+(defpoll date-json
+  :interval "10s"
+  :initial "{}"
+  `date +'{"hour": "%H", "min": "%M", "week_day_name": "%A", "week_day_number": "%u", "month_day_number": "%d", "month_number": "%m", "month_name": "%B", "year": "%Y"}'`)
+
+; Eww's systray only renders icons. Read the registered StatusNotifierItem
+; data so the bar can display and activate the current tray applications.
+(defpoll tray-items
+  :interval "1s"
+  :initial "[]"
+  `"$HOME/.config/eww/scripts/tray-items"`)

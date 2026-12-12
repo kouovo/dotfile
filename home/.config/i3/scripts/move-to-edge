@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+# Move the focused floating container to an edge of its workspace.
+set -f
+direction="$1"
+i3-msg -t get_tree | jq -r 'recurse(
+    .focus[0] as $target
+    | (.nodes + .floating_nodes)[]
+    | select(.id == $target)
+    ) | "\(.type) \(.rect.x) \(.rect.y) \(.rect.width) \(.rect.height) \(.deco_rect.height)"' | {
+
+    while read -r line; do
+        # shellcheck disable=2086
+        set -- $line
+        case $1 in
+            workspace)
+                ws_x=$2 ws_y=$3 ws_w=$4 ws_h=$5
+                ;;
+            # i3 reports floating containers as type "con" in some versions;
+            # Sway reports "floating_con".
+            floating_con|con)
+                x=$2 y=$3 w=$4 h=$5 d=$6
+                ;;
+        esac
+    done
+    : "${x?No focused container found}"
+    : "${ws_x?No workspace found}"
+    case "$direction" in
+        l*) x=0 y=$((y - d - ws_y)) ;;
+        d*) x=$((x - ws_x)) y=$((ws_h - h - d)) ;;
+        u*) x=$((x - ws_x)) y=0 ;;
+        r*) x=$((ws_w - w)) y=$((y - d - ws_y)) ;;
+        *) exit 1 ;;
+    esac
+    i3-msg "move position $x $y"
+}

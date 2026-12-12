@@ -1,0 +1,55 @@
+# lf 配置 —— 文档: lf -doc
+set shell sh
+set shellopts '-eu'
+set ifs "\n"
+
+set hidden true
+set icons true
+set drawbox true
+set dircounts true
+set info size
+set scrolloff 5
+set incsearch true
+set mouse true
+set previewer ~/.config/lf/preview
+
+# ── 复制 / 剪切 / 粘贴（内置：y 复制, d 剪切, p 粘贴, c 清空）──
+map x cut
+map <space> :toggle; down
+map D delete
+
+# 新建目录 / 文件
+cmd mkdir %mkdir -p -- "$@"
+cmd touch %touch -- "$@"
+map a push :mkdir<space>
+map A push :touch<space>
+
+# 复制路径到系统剪贴板
+map Y $printf '%s' "$fx" | { command -v pbcopy >/dev/null && pbcopy || wl-copy; }
+
+# 解压（ouch）
+map E $ouch decompress -- $fx
+
+# fzf 跳转（递归，含隐藏文件）
+cmd fzf_jump ${{
+    res="$(fd -H --exclude .git . | fzf --reverse --preview 'bat --color=always --style=numbers {} 2>/dev/null || ls -1 {}')" || exit 0
+    [ -d "$res" ] && c=cd || c=select
+    lf -remote "send $id $c \"$(printf '%s' "$res" | sed 's/\\/\\\\/g; s/"/\\"/g')\""
+}}
+map <c-f> :fzf_jump
+
+# zoxide 交互跳转 + 自动记录访问目录
+cmd zi ${{
+    res="$(zoxide query -i)" || exit 0
+    lf -remote "send $id cd \"$(printf '%s' "$res" | sed 's/\\/\\\\/g; s/"/\\"/g')\""
+}}
+# 小写 z 跳转：先拆掉默认的 z* 前缀键，隐藏文件切换挪到 .
+map zh
+map zr
+map zn
+map zs
+map zt
+map za
+map . set hidden!
+map z :zi
+cmd on-cd &zoxide add "$PWD"

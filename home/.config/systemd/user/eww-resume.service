@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore Eww windows after system resume
+PartOf=sway-session.target
+After=sway-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=%h/.config/eww/scripts/watch-resume
+Restart=always
+RestartSec=2

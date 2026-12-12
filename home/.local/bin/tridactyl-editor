@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Tridactyl external editor: open $EDITOR in $TERMINAL.
+# Usage (tridactylrc): set editorcmd ~/.local/bin/tridactyl-editor %f %l %c
+# Must block until the editor exits, so Tridactyl can read the file back.
+set -euo pipefail
+
+file=$1 line=${2:-1} col=${3:-1}
+term=${TERMINAL:-kitty}
+editor=${EDITOR:-nvim}
+# Ghostty requires a valid GTK app id (must contain a dot); sway rules match it.
+id=tridactyl.editor
+
+case "$(basename "$editor")" in
+    nvim | vim | vi) cmd=("$editor" "$file" "+normal!${line}Gzv${col}|") ;;
+    *) cmd=("$editor" "$file") ;;
+esac
+
+case "$(basename "$term")" in
+    kitty) exec kitty --class="$id" --title="$id" -e "${cmd[@]}" ;;
+    # Disable single-instance, otherwise ghostty returns immediately.
+    ghostty) exec ghostty --class="$id" --title="$id" --gtk-single-instance=false -e "${cmd[@]}" ;;
+    foot) exec foot --app-id="$id" --title="$id" "${cmd[@]}" ;;
+    alacritty) exec alacritty --class "$id" --title "$id" -e "${cmd[@]}" ;;
+    *) exec "$term" -e "${cmd[@]}" ;;
+esac

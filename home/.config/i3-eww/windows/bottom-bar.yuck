@@ -1,0 +1,164 @@
+(defwindow bottom-bar
+  :monitor 0
+  :geometry (geometry :x 0
+                      :y 0
+                      :width "100%"
+                      :anchor "bottom center")
+  :stacking "bottom"
+  :windowtype "dock"
+  :exclusive true
+  (box :class "bottom-stack"
+       :orientation "vertical"
+       :halign "fill"
+       :hexpand true
+       :space-evenly false
+       :vexpand false
+    (workspaces)
+    (box :class "bottom-bar-wrapper"
+         :orientation "horizontal"
+         :halign "fill"
+         :hexpand true
+         :space-evenly false
+         :vexpand false
+      (bottom-bar))))
+
+(defwidget status-box [text class]
+  (box
+    :class "status-box ${class}"
+    :halign "center"
+    :valign "center"
+    (label
+      :text "[ ${text} ]"
+      :show-truncated false
+      :halign "center"
+      :hexpand false)))
+
+(defwidget truncated-status-box [text class limit]
+  (box
+    :class "status-box ${class}"
+    :halign "center"
+    :valign "center"
+    (label
+      :text "[ ${text} ]"
+      :limit-width "${limit}"
+      :show-truncated true
+      :halign "center"
+      :hexpand false)))
+
+(defwidget volume-status []
+  (box
+    :class "status-box volume volume-content"
+    :halign "center"
+    :valign "center"
+    :space-evenly false
+    (label
+      :text "[ VOL "
+      :halign "center"
+      :hexpand false)
+    (box
+      :class "volume-progress ${volume-muted}"
+      :halign "center"
+      :valign "center"
+      (overlay
+        (circular-progress
+          :class "backdrop"
+          :thickness "${4 * get_env("EWW_SCALE")}"
+          :value 100)
+        (circular-progress
+          :thickness "${4 * get_env("EWW_SCALE")}"
+          :value "${volume}"
+          :start-at 75
+          :clockwise false)))
+    (label
+      :text " ]"
+      :halign "center"
+      :hexpand false)))
+
+(defwidget bottom-bar []
+  (box :orientation "horizontal"
+       :class "bottom-bar"
+       :halign "fill"
+       :hexpand true
+       :vexpand false
+       :space-evenly false
+    (centerbox
+      :halign "fill"
+      :hexpand true
+      :vexpand false
+      (box
+        :class "left-buttons"
+        :halign "start"
+        :hexpand false
+        :space-evenly false
+        :spacing "${3 * get_env("EWW_SCALE")}"
+        (eventbox
+          :halign "baseline"
+          :class "button logout"
+          :cursor "hand2"
+          :onclick "${eww-scripts}/manage show powermenu"
+          (status-box
+            :class "battery-status"
+            :text "${charger ? "CHG" : "BAT"} ${round(EWW_BATTERY.total_avg, 1)}%"))
+        (eventbox
+          :halign "baseline"
+          :class "button media ${media-json.status}"
+          :cursor "hand2"
+          :onscroll "if [ '{}' = 'up' ]; then pactl set-sink-mute @DEFAULT_SINK@ 0; pactl set-sink-volume @DEFAULT_SINK@ +2%; else pactl set-sink-volume @DEFAULT_SINK@ -2%; fi"
+          :onrightclick "i3-msg '[class=\"org.pulseaudio.pavucontrol\"] focus' || pavucontrol &"
+          (volume-status))
+        (truncated-status-box
+          :class "now-playing"
+          :limit 48
+          :text "${media-json.artist} - ${media-json.title}")
+        )
+      (box
+        :class "current-window"
+        :halign "center"
+        :valign "end"
+        :vexpand false
+        :hexpand true
+        :space-evenly false
+        :spacing "${3 * get_env("EWW_SCALE")}"
+        (truncated-status-box
+          :class "title"
+          :limit 36
+          :text "${current-window-json.title}")
+        (eventbox
+          :halign "baseline"
+          :class "button glance"
+          :cursor "hand2"
+          :onrightclick "${eww-scripts}/rofi-i3 &"
+          (status-box
+            :class "date"
+            :text "${date-json.year}/${date-json.month_number}/${date-json.month_day_number}"))
+        (status-box
+          :class "time"
+          :text "${date-json.hour}:${date-json.min}")
+        )
+      (box
+        :class "right-buttons"
+        :halign "end"
+        :hexpand false
+        :space-evenly false
+        :spacing "${3 * get_env("EWW_SCALE")}"
+        (status-box
+          :class "metric cpu"
+          :text "CPU ${round(EWW_CPU.avg, 1)}%")
+        (status-box
+          :class "metric gpu"
+          :text "GPU ${round(gpu, 1)}%")
+        (status-box
+          :class "metric mem"
+          :text "MEM ${round(EWW_RAM.used_mem_perc, 1)}%")
+        (status-box
+          :class "metric temperature"
+          :text "TEMP ${round(EWW_TEMPS.CORETEMP_PACKAGE_ID_0, 1)}°C")
+        (status-box
+          :class "metric network"
+          :text "${net-text}")
+      )
+    )
+  )
+)
+
+(defvar current-window-json '{ "title": "Desktop", "desc": "" }') ; Updated by i3-current-window.py

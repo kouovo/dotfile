@@ -1,0 +1,16 @@
+[Unit]
+Description=Emacs text editor (daemon)
+Documentation=info:emacs man:emacs(1) https://gnu.org/software/emacs/
+PartOf=sway-session.target
+After=sway-session.target darkman.service
+
+[Service]
+Type=notify
+Environment="PATH=%h/.local/bin:%h/.local/share/mise/shims:%h/.bun/bin:%h/.cargo/bin:%h/go/bin:%h/.config/emacs/bin:/usr/local/bin:/usr/bin"
+ExecStart=/usr/bin/emacs --fg-daemon
+SuccessExitStatus=15
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=sway-session.target

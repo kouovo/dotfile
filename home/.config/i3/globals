@@ -1,0 +1,60 @@
+# Vi-keys
+set $left h
+set $down j
+set $up k
+set $right l
+
+# i3 scripts directory
+set $i3 $HOME/.config/i3/scripts
+
+set $screenshots_dir $HOME/Pictures
+
+# Terminal emulator. The wrapper maps kitty --class/--title/--directory to Ghostty.
+set $term $HOME/.config/i3/scripts/term
+
+# i3 Eww widget scripts
+set $eww ~/.config/i3-eww/scripts
+
+# Application launcher + window switcher
+# Keep this path self-contained: i3 does not recursively expand variables in
+# the value of another variable.
+set $menu ~/.config/i3/scripts/rofi-i3
+
+# Night mode
+set $nightmode_temp 3700
+set $cmd_nightmode ~/.config/i3/scripts/nightmode start 3700
+set $cmd_nightmode_toggle ~/.config/i3/scripts/nightmode toggle 3700
+
+set $cmd_volume_lower pactl set-sink-volume @DEFAULT_SINK@ -2%
+set $cmd_volume_raise pactl set-sink-mute @DEFAULT_SINK@ 0 && pactl set-sink-volume @DEFAULT_SINK@ +2%
+set $cmd_volume_mute pactl set-sink-mute @DEFAULT_SINK@ toggle
+set $cmd_microphone_mute pactl set-source-mute @DEFAULT_SOURCE@ toggle
+
+set $cmd_brightness_lower light -U 10
+set $cmd_brightness_raise light -A 10
+
+set $cmd_editor "$HOME/.config/i3/scripts/term --class editor -- sh -c 'NVIM_LISTEN_ADDRESS=/tmp/nvim-listen-address-i3 nvr -s'"
+
+# Move and resize steps
+set $move_px 20
+set $resize_px 20
+
+# Workspace names
+set $ws1 1
+set $ws2 2
+set $ws3 3
+set $ws4 4
+set $ws5 5
+set $ws6 6
+set $ws7 7
+set $ws8 8
+set $ws9 9
+set $ws10 10
+
+# Send a tick so i3-eww can show the split indicator after layout changes.
+set $post_split exec --no-startup-id i3-msg -t send_tick split
+
+# After switching, focus the first urgent window on the focused workspace.
+set $post_workspace_switch [workspace="__focused__" urgent="first"] focus
+
+# vim:set ft=conf:

@@ -1,0 +1,352 @@
+/* LibreWolf -> qutebrowser look
+ * - A thin monospace tab bar
+ * - Urlbar hidden by default, slides in on Ctrl+L / F6 (use Tridactyl :open day to day)
+ * - No buttons, no rounded corners, no shadows
+ * - Colors follow system light/dark (darkman -> xdg portal)
+ */
+
+:root {
+  --qb-font: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  --qb-font-size: 11px;
+  --qb-tab-h: 20px;
+  --qb-nav-h: 28px;
+
+  /* dark (~/.config/theme/dark-color.env) */
+  --qb-bg: #0A0A0A;
+  --qb-fg: #F2F2F2;
+  --qb-tab-bg: #121212;
+  --qb-tab-fg: #8A8A8A;
+  --qb-sel-bg: #3A3A3A;
+  --qb-sel-fg: #F7F7F7;
+  --qb-hover: #2A2A2A;
+  --qb-accent: #DADADA;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    /* light (~/.config/theme/light-color.env) */
+    --qb-bg: #F7F7F7;
+    --qb-fg: #121212;
+    --qb-tab-bg: #EFEFEF;
+    --qb-tab-fg: #7A7A7A;
+    --qb-sel-bg: #CACACA;
+    --qb-sel-fg: #0A0A0A;
+    --qb-hover: #DADADA;
+    --qb-accent: #202020;
+  }
+}
+
+/* ---------- Global: font / no rounded corners ---------- */
+:root {
+  --tab-border-radius: 0 !important;
+  --toolbarbutton-border-radius: 0 !important;
+  --border-radius-small: 0 !important;
+  --border-radius-medium: 0 !important;
+  --tab-min-height: var(--qb-tab-h) !important;
+  --tab-block-margin: 0 !important;
+  --tab-shadow-max-size: 0 !important;
+  --toolbar-bgcolor: var(--qb-bg) !important;
+  --toolbar-color: var(--qb-fg) !important;
+  --toolbox-bgcolor: var(--qb-bg) !important;
+  --toolbox-bgcolor-inactive: var(--qb-bg) !important;
+  --lwt-accent-color: var(--qb-bg) !important;
+  --chrome-content-separator-color: transparent !important;
+}
+
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+#urlbar,
+.tabbrowser-tab,
+menupopup,
+panel,
+#statuspanel-label,
+findbar {
+  font-family: var(--qb-font) !important;
+  font-size: var(--qb-font-size) !important;
+}
+
+#navigator-toolbox {
+  background: var(--qb-bg) !important;
+  border-bottom: none !important;
+}
+
+/* Remove titlebar spacers and window buttons (not needed under sway) */
+.titlebar-spacer,
+.titlebar-buttonbox-container,
+#TabsToolbar .toolbarbutton-1,
+#tabs-newtab-button,
+#new-tab-button,
+#alltabs-button,
+#firefox-view-button,
+#tabbrowser-tabs .tab-close-button,
+.tab-secondary-label,
+#tabbrowser-arrowscrollbox::part(scrollbutton-up),
+#tabbrowser-arrowscrollbox::part(scrollbutton-down),
+#PersonalToolbar {
+  display: none !important;
+}
+
+/* ---------- Tab bar: qutebrowser style ---------- */
+#TabsToolbar {
+  background: var(--qb-tab-bg) !important;
+  min-height: var(--qb-tab-h) !important;
+  max-height: var(--qb-tab-h) !important;
+}
+
+#TabsToolbar-customization-target,
+#tabbrowser-tabs,
+#tabbrowser-arrowscrollbox {
+  min-height: var(--qb-tab-h) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+#tabbrowser-tabs[orient="horizontal"] {
+  --tab-overflow-pinned-tabs-width: 0px;
+}
+
+.tabbrowser-tab {
+  padding: 0 !important;
+  min-height: var(--qb-tab-h) !important;
+  max-height: var(--qb-tab-h) !important;
+  border: none !important;
+}
+
+.tabbrowser-tab:not([pinned]) {
+  /* Equal-width tabs, like qutebrowser */
+  max-width: 100vw !important;
+  min-width: 0 !important;
+  flex: 1 1 0 !important;
+}
+
+.tab-background {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: var(--qb-tab-bg) !important;
+  border-right: 1px solid var(--qb-bg) !important;
+}
+
+.tabbrowser-tab:hover .tab-background:not([selected]) {
+  background: var(--qb-hover) !important;
+}
+
+.tab-background[selected] {
+  background: var(--qb-sel-bg) !important;
+}
+
+.tab-content {
+  padding: 0 6px !important;
+  color: var(--qb-tab-fg) !important;
+}
+
+.tabbrowser-tab[selected] .tab-content {
+  color: var(--qb-sel-fg) !important;
+}
+
+.tab-label {
+  font-weight: normal !important;
+}
+
+.tab-icon-image,
+.tab-throbber,
+.tab-icon-pending {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+/* Tab index prefix: 1: title  2: title ... (Tridactyl switches by index too) */
+#tabbrowser-tabs {
+  counter-reset: qb-tab;
+}
+.tabbrowser-tab:not([hidden]) {
+  counter-increment: qb-tab;
+}
+.tab-content::before {
+  content: counter(qb-tab) ":";
+  margin-inline-end: 4px;
+  opacity: 0.6;
+}
+
+.tabbrowser-tab::after,
+.tabbrowser-tab::before {
+  display: none !important;
+}
+
+/* Remove drag / underline / multiselect decorations on tabs */
+.tab-context-line,
+.tab-loading-burst {
+  display: none !important;
+}
+
+/* ---------- Urlbar: hidden by default, shown on focus ---------- */
+/* Hide via opacity, not visibility: still focusable with Ctrl+L while hidden */
+#nav-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-height: var(--qb-nav-h) !important;
+  max-height: var(--qb-nav-h) !important;
+  margin-top: calc(-1 * var(--qb-nav-h)) !important;
+  pointer-events: none;
+  transition: margin-top 80ms ease !important;
+}
+/* Extension buttons live inside #nav-bar-customization-target; don't set opacity on its ancestors */
+#nav-bar > :not(#nav-bar-customization-target),
+#nav-bar-customization-target > :not(#unified-extensions-button) {
+  opacity: 0;
+  transition: opacity 80ms ease !important;
+}
+
+/* Only show when the urlbar is focused and non-empty:
+ * - Ctrl+L / F6: contains the current URL -> shown
+ * - New tab: Firefox auto-focuses but empty -> hidden until you type
+ * - Clicking tabs or extension buttons no longer triggers it */
+#nav-bar[customizing],
+#nav-bar:has(#urlbar[focused] #urlbar-input:not(:placeholder-shown)) {
+  margin-top: 0 !important;
+  background: var(--qb-bg) !important;
+  pointer-events: auto;
+  z-index: 2 !important;
+}
+#nav-bar[customizing] > *,
+#nav-bar[customizing] #nav-bar-customization-target > *,
+#nav-bar:has(#urlbar[focused] #urlbar-input:not(:placeholder-shown)) > *,
+#nav-bar:has(#urlbar[focused] #urlbar-input:not(:placeholder-shown)) #nav-bar-customization-target > * {
+  opacity: 1;
+}
+
+/* Extensions button (🧩) pinned to the far right of the tab bar; open 1Password etc. from here */
+#TabsToolbar {
+  padding-inline-end: var(--qb-tab-h) !important;
+}
+#nav-bar:not([customizing]) #unified-extensions-button {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  z-index: 10 !important;
+  pointer-events: auto !important;
+  width: var(--qb-tab-h) !important;
+  height: var(--qb-tab-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--qb-tab-bg) !important;
+  --toolbarbutton-inner-padding: 2px !important;
+}
+#unified-extensions-button > .toolbarbutton-icon {
+  width: 16px !important;
+  height: 16px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+#unified-extensions-button:hover {
+  background: var(--qb-hover) !important;
+}
+
+/* Urlbar itself: flat, like qutebrowser's :open command line */
+#urlbar-background {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: var(--qb-bg) !important;
+}
+#urlbar {
+  color: var(--qb-fg) !important;
+}
+#urlbar[focused] #urlbar-background {
+  outline: none !important;
+}
+#urlbar-input-container::before {
+  content: ":open";
+  color: var(--qb-accent);
+  padding-inline: 6px 4px;
+  align-self: center;
+}
+
+#nav-bar toolbarbutton:not(#unified-extensions-button),
+#tracking-protection-icon-container,
+#identity-box,
+#page-action-buttons,
+#urlbar-zoom-button {
+  display: none !important;
+}
+
+/* ---------- Dropdowns / menus: flat ---------- */
+.urlbarView-row {
+  border-radius: 0 !important;
+  padding-block: 1px !important;
+}
+.urlbarView-row[selected] {
+  background: var(--qb-sel-bg) !important;
+  color: var(--qb-sel-fg) !important;
+}
+.urlbarView-favicon {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+menupopup,
+panel {
+  --panel-border-radius: 0 !important;
+  --panel-shadow-margin: 0px !important;
+  --panel-background: var(--qb-bg) !important;
+  --panel-color: var(--qb-fg) !important;
+  --panel-border-color: var(--qb-sel-bg) !important;
+  --arrowpanel-border-radius: 0 !important;
+  --arrowpanel-background: var(--qb-bg) !important;
+  --arrowpanel-color: var(--qb-fg) !important;
+}
+menupopup menuitem,
+menupopup menu {
+  border-radius: 0 !important;
+}
+
+/* ---------- Bottom status panel (URL shown on link hover) ---------- */
+#statuspanel {
+  left: 0 !important;
+  right: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+/* Hide loading status ("Waiting for…") so it doesn't cover the Tridactyl cmdline; keep link-hover URLs */
+#statuspanel[type="status"] {
+  display: none !important;
+}
+#statuspanel-label {
+  background: var(--qb-bg) !important;
+  color: var(--qb-fg) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 1px 6px !important;
+}
+
+/* ---------- Find bar ---------- */
+findbar {
+  background: var(--qb-bg) !important;
+  border-top: none !important;
+  padding: 0 !important;
+}
+
+/* ---------- Content border / sidebar ---------- */
+#tabbrowser-tabbox,
+#browser,
+.browserStack,
+#sidebar-box {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+#sidebar-header {
+  display: none !important;
+}
+
+/* Nothing left in fullscreen */
+#navigator-toolbox[inFullscreen] {
+  display: none !important;
+}

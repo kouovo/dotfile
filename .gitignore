@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.log
+auth.json
+secrets.env
+fish_variables*
+.dotter/local.toml
+.dotter/cache.toml
+.dotter/cache/

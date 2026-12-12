@@ -1,0 +1,8 @@
+# Ghostty config, split into conf/* (relative to this file)
+config-file = conf/font
+config-file = conf/window
+config-file = conf/keybind
+config-file = conf/platform
+
+# Colors: themes/Custom {Dark,Light} (ported from kitty/*-theme.auto.conf)
+theme = dark:Custom Dark,light:Custom Light

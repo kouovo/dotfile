@@ -1,0 +1,46 @@
+#!/bin/sh
+set -eu
+
+# The outputs are removed and re-created during resume.  Do not restart Eww
+# until Sway reports at least one usable output again, otherwise layer-shell
+# windows are created while the compositor still has no usable monitor.
+runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+find_sway_socket() {
+    if [ -n "${SWAYSOCK:-}" ] && [ -S "$SWAYSOCK" ]; then
+        printf '%s\n' "$SWAYSOCK"
+        return 0
+    fi
+
+    for socket in "$runtime_dir"/sway-ipc.*.sock; do
+        if [ -S "$socket" ]; then
+            printf '%s\n' "$socket"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+output_ready() {
+    socket="$(find_sway_socket 2>/dev/null || true)"
+    [ -n "$socket" ] || return 1
+
+    swaymsg -s "$socket" -t get_outputs 2>/dev/null |
+        jq -e 'any(.[]; .active == true and .power == true)' >/dev/null
+}
+
+# Allow up to 15 seconds for displays to be re-probed after resume.
+for _ in $(seq 1 60); do
+    if output_ready; then
+        # Sway may report an output slightly before GTK/Eww receives its
+        # wl_output name.  Give the Wayland clients a short settling period.
+        sleep 2
+        pkill -x eww || true
+        exec "$HOME/.config/eww/scripts/init"
+    fi
+    sleep 0.25
+done
+
+printf '%s\n' 'Eww resume restart: no usable output became ready' >&2
+exit 1

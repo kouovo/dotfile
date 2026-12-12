@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+temperature="${2:-3700}"
+
+case "${1:-toggle}" in
+    start)
+        pkill gammastep 2>/dev/null || true
+        exec gammastep -O "$temperature"
+        ;;
+    toggle)
+        if pgrep gammastep >/dev/null 2>&1; then
+            pkill gammastep
+        else
+            exec gammastep -O "$temperature"
+        fi
+        ;;
+    *)
+        echo "usage: $0 {start|toggle}" >&2
+        exit 2
+        ;;
+esac

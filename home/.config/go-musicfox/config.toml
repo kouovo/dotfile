@@ -1,0 +1,29 @@
+[startup]
+signIn = false
+checkUpdate = true
+
+[main]
+frameRate = 5
+locale = "zh"
+
+[main.lyric]
+showTranslation = true
+
+[main.lyric.cover]
+show = false
+
+[main.notification]
+enable = false
+inApp = false
+
+[theme]
+primaryColor = "#EA403F"
+doubleColumn = true
+
+[player]
+engine = "auto"
+songLevel = "higher"
+
+[autoplay]
+enable = false
+mode = "last"

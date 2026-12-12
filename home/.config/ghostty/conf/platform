@@ -1,0 +1,9 @@
+# Linux (GTK)
+gtk-titlebar = false
+gtk-toolbar-style = flat
+gtk-single-instance = true
+
+# macOS
+macos-titlebar-style = hidden
+macos-option-as-alt = true
+auto-update-channel = stable

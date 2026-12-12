@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+export PATH="${I3_EWW_ROOT:-$HOME/.config/i3-eww}/scripts:$PATH"
+eww="${I3_EWW_ROOT:-$HOME/.config/i3-eww}/scripts"
+
+"$eww/daemons/charger.sh" oneshot &
+"$eww/daemons/volume.sh" oneshot &
+"$eww/daemons/i3-current-window.py" oneshot &
+"$eww/daemons/i3-workspaces.py" oneshot &

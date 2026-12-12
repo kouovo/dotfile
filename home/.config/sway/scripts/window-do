@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Focus a matching Sway window, or spawn it if none exists.
+
+Usage: window-do <app_id|class|instance|title> <pattern> <spawn command...>
+
+Sway uses app_id for Wayland windows and class/instance for XWayland windows.
+Pattern is a case-insensitive regular-expression substring.
+"""
+
+import re
+import shlex
+import subprocess
+import sys
+
+import i3ipc
+
+MATCHERS = {"app_id", "class", "instance", "title"}
+
+if len(sys.argv) < 4:
+    raise SystemExit(
+        f"Usage: {sys.argv[0]} <app_id|class|instance|title> <pattern> <spawn command...>"
+    )
+
+kind, pattern, spawn = sys.argv[1], sys.argv[2], sys.argv[3:]
+if kind not in MATCHERS:
+    raise SystemExit(f"Unknown matcher {kind!r}; use app_id, class, instance, or title")
+
+try:
+    regex = re.compile(pattern, re.IGNORECASE)
+except re.error as err:
+    raise SystemExit(f"Invalid pattern {pattern!r}: {err}") from err
+
+
+def value(con):
+    if kind == "app_id":
+        return con.app_id or ""
+    if kind == "class":
+        return con.window_class or ""
+    if kind == "instance":
+        return con.window_instance or ""
+    return con.name or ""
+
+
+def is_window(con):
+    # Native Wayland windows have app_id but no X11 window ID.  PID and the
+    # absence of child containers identify both native and XWayland windows.
+    return (
+        not con.nodes
+        and not con.floating_nodes
+        and (
+            con.pid is not None
+            or con.window is not None
+            or con.app_id is not None
+            or con.window_class is not None
+            or con.window_instance is not None
+        )
+    )
+
+
+sway = i3ipc.Connection()
+for con in sway.get_tree().descendants():
+    if not is_window(con):
+        continue
+    if regex.search(value(con)):
+        con.command("focus")
+        raise SystemExit(0)
+
+# Sway's exec command has no i3's --no-startup-id option.
+subprocess.run(
+    ["swaymsg", "exec " + " ".join(shlex.quote(part) for part in spawn)],
+    stdout=subprocess.DEVNULL,
+    check=False,
+)

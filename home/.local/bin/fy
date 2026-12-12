@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# fy - 用 llm + DeepSeek 把英文单词/短语翻译成中文
+#
+# 用法:
+#   fy serendipity
+#   fy "break the ice"
+#   echo ephemeral | fy
+#   wl-paste | fy
+#
+# 环境变量:
+#   FY_MODEL  使用的模型 (默认 deepseek-chat)
+
+set -euo pipefail
+
+# 从 sway / rofi 等非登录 shell 调用时 PATH 里可能没有 ~/.local/bin
+[[ ":$PATH:" == *":$HOME/.local/bin:"* ]] || PATH="$HOME/.local/bin:$PATH"
+
+readonly MODEL="${FY_MODEL:-deepseek-chat}"
+
+readonly SYSTEM_PROMPT='你是一本简洁的英汉词典。用户会给出一个英文单词或短语，请用中文回答，严格按以下纯文本格式输出，不要使用 Markdown 符号，不要任何多余解释：
+
+<单词> /<音标>/
+<词性缩写>. <中文释义1>；<中文释义2>
+（多个词性分多行）
+
+例：<一个简短的英文例句>
+    <对应中文翻译>
+
+第一行永远写用户输入的原文（不是译文），短语可以省略音标。
+如果输入是较长的句子，只给出自然流畅的中文翻译即可。
+如果输入本身是中文，则翻译成英文，格式同上。'
+
+usage() {
+    printf 'Usage: fy <word|phrase>\n       echo <word> | fy\n' >&2
+}
+
+main() {
+    if ! command -v llm >/dev/null 2>&1; then
+        printf 'Error: `llm` is not installed.\n' >&2
+        exit 1
+    fi
+
+    local input
+    if [[ $# -gt 0 ]]; then
+        input="$*"
+    elif [[ ! -t 0 ]]; then
+        input="$(cat)"
+    else
+        usage
+        exit 2
+    fi
+
+    # 去掉首尾空白
+    input="$(printf '%s' "$input" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+    if [[ -z "$input" ]]; then
+        usage
+        exit 2
+    fi
+
+    llm prompt --no-log -m "$MODEL" -s "$SYSTEM_PROMPT" "$input"
+}
+
+main "$@"

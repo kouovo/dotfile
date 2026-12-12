@@ -1,0 +1,183 @@
+# Main modifier
+set $mod Mod4
+
+# Drag and resize floating windows with the modifier.
+floating_modifier $mod
+
+# Terminal
+bindsym $mod+Return exec --no-startup-id $term
+
+# Workspaces
+bindsym $mod+1 workspace $ws1; $post_workspace_switch
+bindsym $mod+2 workspace $ws2; $post_workspace_switch
+bindsym $mod+3 workspace $ws3; $post_workspace_switch
+bindsym $mod+4 workspace $ws4; $post_workspace_switch
+bindsym $mod+5 workspace $ws5; $post_workspace_switch
+bindsym $mod+6 workspace $ws6; $post_workspace_switch
+bindsym $mod+7 workspace $ws7; $post_workspace_switch
+bindsym $mod+8 workspace $ws8; $post_workspace_switch
+bindsym $mod+9 workspace $ws9; $post_workspace_switch
+bindsym $mod+0 workspace $ws10; $post_workspace_switch
+
+# Move focused container to a workspace
+bindsym $mod+Shift+1 move container to workspace $ws1
+bindsym $mod+Shift+2 move container to workspace $ws2
+bindsym $mod+Shift+3 move container to workspace $ws3
+bindsym $mod+Shift+4 move container to workspace $ws4
+bindsym $mod+Shift+5 move container to workspace $ws5
+bindsym $mod+Shift+6 move container to workspace $ws6
+bindsym $mod+Shift+7 move container to workspace $ws7
+bindsym $mod+Shift+8 move container to workspace $ws8
+bindsym $mod+Shift+9 move container to workspace $ws9
+bindsym $mod+Shift+0 move container to workspace $ws10
+
+# Directional focus
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Cycle focus according to the current layout.
+bindsym $mod+Tab exec --no-startup-id $i3/smart-focus-change next
+bindsym $mod+Shift+Tab exec --no-startup-id $i3/smart-focus-change prev
+
+# Move the focused floating window to an edge.
+bindsym $mod+Control+Shift+$left exec --no-startup-id $i3/move-to-edge left
+bindsym $mod+Control+Shift+$down exec --no-startup-id $i3/move-to-edge down
+bindsym $mod+Control+Shift+$up exec --no-startup-id $i3/move-to-edge up
+bindsym $mod+Control+Shift+$right exec --no-startup-id $i3/move-to-edge right
+bindsym $mod+Control+Shift+Left exec --no-startup-id $i3/move-to-edge left
+bindsym $mod+Control+Shift+Down exec --no-startup-id $i3/move-to-edge down
+bindsym $mod+Control+Shift+Up exec --no-startup-id $i3/move-to-edge up
+bindsym $mod+Control+Shift+Right exec --no-startup-id $i3/move-to-edge right
+
+# Move by pixels
+bindsym $mod+Shift+$left move left $move_px px
+bindsym $mod+Shift+$down move down $move_px px
+bindsym $mod+Shift+$up move up $move_px px
+bindsym $mod+Shift+$right move right $move_px px
+bindsym $mod+Shift+Left move left $move_px px
+bindsym $mod+Shift+Down move down $move_px px
+bindsym $mod+Shift+Up move up $move_px px
+bindsym $mod+Shift+Right move right $move_px px
+
+# Resize with mod+control+direction
+bindsym $mod+Control+$left resize shrink width $resize_px px
+bindsym $mod+Control+$down resize grow height $resize_px px
+bindsym $mod+Control+$up resize shrink height $resize_px px
+bindsym $mod+Control+$right resize grow width $resize_px px
+bindsym $mod+Control+Left resize shrink width $resize_px px
+bindsym $mod+Control+Down resize grow height $resize_px px
+bindsym $mod+Control+Up resize shrink height $resize_px px
+bindsym $mod+Control+Right resize grow width $resize_px px
+
+# Split/layout controls
+bindsym $mod+s layout toggle split; $post_split
+bindsym $mod+w layout toggle tabbed stacking; $post_split
+
+# Toggle the current container between tiling and floating.
+bindsym $mod+Shift+space floating toggle
+# Swap focus between the tiling and floating layers.
+bindsym $mod+space focus mode_toggle
+
+# Scratchpad
+bindsym $mod+Shift+minus move scratchpad
+bindsym $mod+minus scratchpad show
+
+# Parent/child navigation
+bindsym $mod+z focus parent
+bindsym $mod+Shift+z focus child
+bindsym $mod+Control+u split none
+
+# Close
+bindsym $mod+q kill
+
+# Sticky window
+bindsym $mod+Shift+g sticky toggle
+
+# Smart app activation (run or focus)
+bindsym $mod+p exec --no-startup-id $i3/window-do instance btop $term --class btop --title Monitor -e btop
+
+# Terminal scratchpads
+bindsym $mod+i exec --no-startup-id $i3/scratchpad-toggle '[instance="^scratchpad_input$"]' "$term --class scratchpad_input --title scratchpad -e nvim /tmp/scratchpad.md"
+bindsym $mod+e exec --no-startup-id $i3/scratchpad-toggle '[instance="^scratchpad_todo$"]' "$term --class scratchpad_todo --title todo -e nvim $HOME/todo.md"
+
+# Application launcher / window switcher
+bindsym $mod+d exec --no-startup-id $menu
+
+# Notifications
+bindsym $mod+n exec --no-startup-id dunstctl close-all
+bindsym $mod+Shift+n exec --no-startup-id dunstctl close
+bindsym $mod+Control+n exec --no-startup-id dunstctl context
+
+# Eww power menu (the Sway equivalent is in sway/keys).
+bindsym $mod+Shift+x exec --no-startup-id $eww/manage show powermenu
+
+# Microphone
+bindsym $mod+v exec --no-startup-id $cmd_microphone_mute
+
+# Clipboard history in Rofi
+bindsym $mod+Shift+v exec --no-startup-id $i3/rofi-clipboard
+
+# Screenshots (X11 replacement for grimshot)
+bindsym Print exec --no-startup-id $i3/screenshot save output
+bindsym Shift+Print exec --no-startup-id $i3/screenshot save window
+bindsym Control+Print exec --no-startup-id $i3/screenshot copy output
+bindsym $mod+Control+Print exec --no-startup-id $i3/screenshot copy window
+bindsym $mod+Print exec --no-startup-id sh -c 'cd "$HOME/Pictures" && iv "$(ls -t | head -n 1)"'
+bindsym $mod+Shift+c exec --no-startup-id $i3/screenshot save window
+bindsym $mod+Control+c exec --no-startup-id $i3/screenshot copy window
+bindsym $mod+Shift+Control+c exec --no-startup-id sh -c 'cd "$HOME/Pictures" && gimp "$(ls -t | head -n 1)"'
+bindsym $mod+semicolon exec --no-startup-id $i3/screenshot save area
+bindsym $mod+Shift+semicolon exec --no-startup-id $i3/screenshot copy area
+bindsym $mod+Control+semicolon exec --no-startup-id sh -c 'cd "$HOME/Pictures" && gimp "$(ls -t | head -n 1)"'
+bindsym $mod+backslash exec --no-startup-id $i3/screenshot save output
+bindsym $mod+Shift+backslash exec --no-startup-id $i3/screenshot copy output
+bindsym $mod+Control+backslash exec --no-startup-id sh -c 'cd "$HOME/Pictures" && gimp "$(ls -t | head -n 1)"'
+
+# Reload i3 configuration without restarting the session.
+bindsym $mod+Shift+r reload
+
+# Binding modes
+bindsym $mod+r mode "resize"
+bindsym $mod+b mode "brightness"
+bindsym $mod+a mode "apps"
+bindsym $mod+Shift+s mode "swap"
+
+# Focus an urgent client, or go back to the previous workspace.
+bindsym $mod+u exec --no-startup-id $i3/focus-urgent
+
+# Swap container with a marked container.
+bindsym $mod+Shift+y [con_mark="_swapy"] unmark "_swapy", mark --add "_swapy"
+bindsym $mod+Shift+p swap container with mark "_swapy", [con_mark="_swapy"] focus, unmark "_swapy"
+
+# Re-apply the output layout (the Sway version toggled eDP-1; xrandr is used here).
+bindsym $mod+Control+s exec --no-startup-id $i3/configure-outputs
+
+# Volume and brightness keys. i3 has no --locked binding mode, so these are
+# ordinary bindings and depend on the screen locker passing the media keys on.
+bindsym Mod1+F1 exec --no-startup-id $cmd_volume_mute
+bindsym Mod1+F2 exec --no-startup-id $cmd_volume_lower
+bindsym Mod1+F3 exec --no-startup-id $cmd_volume_raise
+bindsym XF86AudioLowerVolume exec --no-startup-id $cmd_volume_lower
+bindsym XF86AudioRaiseVolume exec --no-startup-id $cmd_volume_raise
+bindsym XF86AudioMute exec --no-startup-id $cmd_volume_mute
+bindsym XF86AudioMicMute exec --no-startup-id $cmd_microphone_mute
+bindsym XF86MonBrightnessDown exec --no-startup-id $cmd_brightness_lower
+bindsym XF86MonBrightnessUp exec --no-startup-id $cmd_brightness_raise
+
+# Mouse bindings
+bindsym --border button2 kill
+bindsym --whole-window $mod+button2 kill
+bindsym --border button9 floating toggle
+bindsym --whole-window $mod+button9 floating toggle
+bindsym --border button4 exec --no-startup-id $i3/smart-focus-change prev
+bindsym --border button5 exec --no-startup-id $i3/smart-focus-change next
+bindsym --whole-window $mod+button4 exec --no-startup-id $i3/smart-focus-change prev
+bindsym --whole-window $mod+button5 exec --no-startup-id $i3/smart-focus-change next
+
+# vim:set ft=conf:

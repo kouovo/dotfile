@@ -1,0 +1,13 @@
+[Context]
+sockets=fallback-x11;!wayland
+features=devel
+filesystems=home;host
+
+[Environment]
+XMODIFIERS=@im=fcitx
+GTK_IM_MODULE=wayland
+QT_IM_MODULE=fcitx
+
+[Session Bus Policy]
+org.freedesktop.portal.Fcitx=talk
+org.fcitx.Fcitx5=talk

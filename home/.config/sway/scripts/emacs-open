@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Focus the existing Emacs window in Sway, or open a single emacsclient frame
+# attached to the systemd-managed emacs daemon.
+
+if [[ -z "${SWAYSOCK:-}" ]]; then
+    shopt -s nullglob
+    for sock in /run/user/"$(id -u)"/sway-ipc.*.sock; do
+        export SWAYSOCK="$sock"
+        break
+    done
+    shopt -u nullglob
+fi
+
+focus_existing_window() {
+    [[ -n "${SWAYSOCK:-}" ]] || return 1
+    swaymsg -q '[app_id="(?i)^emacs"] focus' 2>/dev/null && return 0
+    swaymsg -q '[class="^Emacs$"] focus' 2>/dev/null && return 0
+    return 1
+}
+
+# Fast path: no file args and an Emacs window already exists in Sway.
+if [[ $# -eq 0 ]] && focus_existing_window; then
+    exit 0
+fi
+
+# Serialize launches so rapid keypresses cannot create multiple frames.
+lock_file="${XDG_RUNTIME_DIR:-/tmp}/sway-emacs-open.lock"
+exec 9>"$lock_file"
+if ! flock -n 9; then
+    exit 0
+fi
+
+if [[ $# -eq 0 ]] && focus_existing_window; then
+    exit 0
+fi
+
+# Ensure the single systemd-managed Emacs daemon is running.
+if ! emacsclient -e t >/dev/null 2>&1; then
+    systemctl --user start emacs.service
+fi
+
+# Reuse the existing window if one is already open (e.g. when opening files).
+if focus_existing_window; then
+    if [[ $# -gt 0 ]]; then
+        exec emacsclient -n "$@"
+    fi
+    exit 0
+fi
+
+# Open exactly one GUI frame attached to the daemon.
+emacsclient -c -n "$@" >/dev/null 2>&1
+
+# Hold the lock briefly until the new window is mapped and focused.
+for _ in $(seq 1 20); do
+    if focus_existing_window; then
+        exit 0
+    fi
+    sleep 0.05
+done

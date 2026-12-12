@@ -1,0 +1,18 @@
+#!/bin/sh
+# lf previewer: $1=文件 $2=宽 $3=高
+f=$1 w=$2 h=$3
+case "$(file -Lb --mime-type -- "$f")" in
+    image/*)
+        chafa -f symbols -s "${w}x${h}" --animate=off -- "$f" ;;
+    application/zip|application/x-tar|application/gzip|application/x-xz|\
+    application/x-bzip2|application/zstd|application/x-7z-compressed|\
+    application/vnd.rar|application/x-rar)
+        ouch list -- "$f" 2>/dev/null ;;
+    text/*|application/json|application/javascript|application/xml|\
+    application/x-shellscript|inode/x-empty)
+        bat --color=always --style=plain --paging=never \
+            --terminal-width="$w" --line-range=":$h" -- "$f" ;;
+    *)
+        file -Lb -- "$f" ;;
+esac
+exit 1  # 非 0 = 不缓存（图片尺寸随窗口变化）

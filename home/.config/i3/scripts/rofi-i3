@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+# X11 replacement for the Sway Rofi wrapper. Keep the default Rofi theme for
+# now; the combi mode preserves the launcher/window-switcher behaviour.
+exec rofi \
+    -show combi \
+    -modes "combi,window,drun,run,clipboard:greenclip print" \
+    -combi-modes "window,drun,run,clipboard" \
+    -run-command '{cmd}'

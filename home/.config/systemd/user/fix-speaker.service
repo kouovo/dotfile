@@ -1,0 +1,11 @@
+[Unit]
+Description=Force speaker port on HDMI connection
+After=pipewire-pulse.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/fix-speaker-port
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target

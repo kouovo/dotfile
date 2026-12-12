@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# rofi script modes for the rofi-sway combi (like tmux/conf/window-picker.sh):
+#   rofi-tmux    every tmux window of every session, path first
+#   rofi-zoxide  (symlink to this file) zoxide dirs -> new tmux session there
+#   Return  switch the attached tmux client to the target and focus huang.term,
+#           or open a huang.term attached to it if no client is attached.
+#   kb-custom-1 (Alt+1)  kill the selected tmux window
+# The target ("$session_id:@window_id" or "dir:<path>") is passed via ROFI_INFO.
+
+go() {
+    local target=$1
+    case $target in
+    dir:*) target=$(tmux new-session -d -P -F '#{session_id}' -c "${target#dir:}") ;;
+    esac
+    if tmux switch-client -t "$target" 2>/dev/null; then
+        swaymsg -q '[app_id="^huang.term$"] focus'
+    else
+        swaymsg -q "exec kitty --class=huang.term -e tmux attach -t '$target'"
+    fi
+}
+
+if [ -n "$ROFI_INFO" ]; then
+    case $ROFI_RETV in
+    1) go "$ROFI_INFO"; exit ;;
+    10) [[ $ROFI_INFO != dir:* ]] && tmux kill-window -t "$ROFI_INFO" ;;
+    esac
+fi
+
+printf '\0use-hot-keys\x1ftrue\n'
+case $(basename "$0") in
+rofi-zoxide)
+    zoxide query -l | awk -v home="$HOME" '{
+        p = $0; if (index(p, home) == 1) p = "~" substr(p, length(home) + 1)
+        printf "%s\0info\x1fdir:%s\n", p, $0
+    }'
+    ;;
+*)
+    tmux list-windows -a -F '#{session_id}:#{window_id}	#{session_name}:#{window_index}	#{window_name}	#{pane_current_path}' 2>/dev/null |
+        awk -F '\t' -v home="$HOME" '{
+            p = $4; if (index(p, home) == 1) p = "~" substr(p, length(home) + 1)
+            printf "%-40s  %s  [%s]\0info\x1f%s\n", p, $3, $2, $1
+        }'
+    ;;
+esac

@@ -1,0 +1,7 @@
+# i3 does not have Sway's output directive. The helper below applies the
+# previous monitor layout through xrandr when an external HDMI monitor exists.
+# It leaves the laptop display enabled when no external monitor is connected.
+
+exec_always --no-startup-id $i3/configure-outputs
+
+# vim:set ft=conf:

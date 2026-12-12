@@ -1,0 +1,6 @@
+# X11 equivalents of the Sway input settings.
+# i3 itself does not configure input devices, so these are applied at startup.
+
+exec_always --no-startup-id $i3/setup-input
+
+# vim:set ft=conf:

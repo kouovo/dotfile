@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+export PATH="${I3_EWW_ROOT:-$HOME/.config/i3-eww}/scripts:$PATH"
+eww="${I3_EWW_ROOT:-$HOME/.config/i3-eww}/scripts"
+i3="$HOME/.config/i3/scripts"
+
+if [[ -z "$1" ]]; then
+  echo You did not specify a keybind
+  exit 1
+fi
+
+eww_sidebar_page="$(eww get sidebar-page-index)"
+keybind=$1
+
+org() {
+    "$i3/window-do" '[class=^org$] focus' "org"
+    "$eww/manage" hide sidebar
+}
+
+# These keys are passed from i3 to this script
+# Add more keys in ~/.config/i3/modes.conf under the _sidebar mode and use
+# them here
+case "$eww_sidebar_page" in
+  0 )
+    declare -A keybinds=(
+        ["j"]="pactl set-sink-volume @DEFAULT_SINK@ -2%"
+        ["k"]="pactl set-sink-mute @DEFAULT_SINK@ 0 && pactl set-sink-volume @DEFAULT_SINK@ +2%"
+        ["v"]="pactl set-sink-mute @DEFAULT_SINK@ toggle"
+        ["J"]="light -U 10"
+        ["K"]="light -A 10"
+    )
+    ;;
+  1 )
+    declare -A keybinds=(
+        ["o"]="org"
+        ["r"]="$eww/do-calendar-action reset"
+        ["j"]="$eww/do-calendar-action month_prev"
+        ["k"]="$eww/do-calendar-action month_next"
+        ["J"]="$eww/do-calendar-action year_prev"
+        ["K"]="$eww/do-calendar-action year_next"
+    )
+    ;;
+  2 )
+    declare -A keybinds=(
+        ["q"]="$eww/playerctl-current stop"
+        ["f"]="$eww/media-add-to-favorites.sh"
+        ["F"]="$eww/media-add-to-favorites.sh select-playlist"
+        ["space"]="$eww/playerctl-current play-pause"
+        ["p"]="playerctl -a pause"
+        ["slash"]="$eww/rofi-playerctl-switch.sh"
+        ["h"]="$eww/playerctl-current previous"
+        ["l"]="$eww/playerctl-current next"
+        ["H"]="$eww/playerctl-current position 10-"
+        ["L"]="$eww/playerctl-current position 10+"
+        ["v"]="pactl set-sink-mute @DEFAULT_SINK@ toggle"
+        ["j"]="pactl set-sink-volume @DEFAULT_SINK@ -2%"
+        ["k"]="pactl set-sink-mute @DEFAULT_SINK@ 0 && pactl set-sink-volume @DEFAULT_SINK@ +2%"
+        ["J"]="$eww/playerctl-current volume 0.1-"
+        ["K"]="$eww/playerctl-current volume 0.1+"
+    )
+    ;;
+esac
+
+${keybinds[$keybind]}
+

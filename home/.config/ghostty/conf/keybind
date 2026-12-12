@@ -1,0 +1,11 @@
+# alt+N -> tmux prefix (C-Space = \x00) + N, like kitty.conf (0 = window 10)
+keybind = alt+physical:one=text:\x001
+keybind = alt+physical:two=text:\x002
+keybind = alt+physical:three=text:\x003
+keybind = alt+physical:four=text:\x004
+keybind = alt+physical:five=text:\x005
+keybind = alt+physical:six=text:\x006
+keybind = alt+physical:seven=text:\x007
+keybind = alt+physical:eight=text:\x008
+keybind = alt+physical:nine=text:\x009
+keybind = alt+physical:zero=text:\x000

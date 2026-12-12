@@ -1,0 +1,72 @@
+sanitise tridactyllocal tridactylsync
+
+set browser librewolf
+
+colourscheme auto
+set modeindicator true
+set modeindicatorshowkeys true
+set hintchars asdfghjkl
+set hintfiltermode simple
+set smoothscroll false
+set scrollduration 0
+
+bind o fillcmdline open
+bind O fillcmdline tabopen
+bind go current_url open
+bind gO current_url tabopen
+bind t fillcmdline tabopen
+bind T fillcmdline tabopen -b
+bind pp clipboard open
+bind Pp clipboard tabopen
+
+" qutebrowser: J next, K prev (reversed from Tridactyl defaults)
+bind J tabnext
+bind K tabprev
+bind d tabclose
+bind D tabclose
+bind u undo
+bind gC tabduplicate
+bind gm tabmove
+bind gJ tabmove +1
+bind gK tabmove -1
+bind gt fillcmdline tab
+bind <A-1> tab 1
+bind <A-2> tab 2
+bind <A-3> tab 3
+bind <A-4> tab 4
+bind <A-5> tab 5
+bind <A-6> tab 6
+bind <A-7> tab 7
+bind <A-8> tab 8
+bind <A-9> tablast
+
+bind H back
+bind L forward
+bind r reload
+bind R reloadhard
+bind gu urlparent
+bind gU urlroot
+
+bind f hint
+bind F hint -b
+bind ;y hint -y
+bind ;i hint -i
+bind ;o hint -W fillcmdline_notrail open
+
+bind yy clipboard yank
+bind yt clipboard yanktitle
+bind ym clipboard yankmd
+
+bind --mode=ex <C-n> ex.next_completion
+bind --mode=ex <C-p> ex.prev_completion
+
+set editorcmd ~/.local/bin/tridactyl-editor %f %l %c
+bind gE composite focusinput -l ; editor
+
+bind ss fillcmdline set
+bind sf source
+bind <C-v> mode ignore
+bind wi viewsource
+bind Sb fillcmdline bmarks
+bind Sh fillcmdline history
+

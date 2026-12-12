@@ -1,0 +1,5 @@
+[Unit]
+Description=Sway session
+BindsTo=graphical-session.target
+Wants=graphical-session.target eww-resume.service emacs.service
+After=graphical-session.target

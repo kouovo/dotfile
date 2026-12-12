@@ -1,0 +1,96 @@
+mode "resize" {
+    bindsym $left resize shrink width $resize_px px
+    bindsym $down resize grow height $resize_px px
+    bindsym $up resize shrink height $resize_px px
+    bindsym $right resize grow width $resize_px px
+
+    bindsym Left resize shrink width $resize_px px
+    bindsym Down resize grow height $resize_px px
+    bindsym Up resize shrink height $resize_px px
+    bindsym Right resize grow width $resize_px px
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym space mode "default"
+    bindsym r mode "default"
+}
+
+mode "move" {
+    bindsym $left move left $move_px px
+    bindsym $down move down $move_px px
+    bindsym $up move up $move_px px
+    bindsym $right move right $move_px px
+    bindsym Left move left $move_px px
+    bindsym Down move down $move_px px
+    bindsym Up move up $move_px px
+    bindsym Right move right $move_px px
+
+    bindsym Shift+$left exec --no-startup-id $i3/move-to-edge left
+    bindsym Shift+$down exec --no-startup-id $i3/move-to-edge down
+    bindsym Shift+$up exec --no-startup-id $i3/move-to-edge up
+    bindsym Shift+$right exec --no-startup-id $i3/move-to-edge right
+    bindsym Shift+Left exec --no-startup-id $i3/move-to-edge left
+    bindsym Shift+Down exec --no-startup-id $i3/move-to-edge down
+    bindsym Shift+Up exec --no-startup-id $i3/move-to-edge up
+    bindsym Shift+Right exec --no-startup-id $i3/move-to-edge right
+
+    bindsym 1 move container to workspace $ws1
+    bindsym 2 move container to workspace $ws2
+    bindsym 3 move container to workspace $ws3
+    bindsym 4 move container to workspace $ws4
+    bindsym 5 move container to workspace $ws5
+    bindsym 6 move container to workspace $ws6
+    bindsym 7 move container to workspace $ws7
+    bindsym 8 move container to workspace $ws8
+    bindsym 9 move container to workspace $ws9
+    bindsym 0 move container to workspace $ws10
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym space mode "default"
+    bindsym m mode "default"
+}
+
+mode "apps" {
+    bindsym b exec --no-startup-id $i3/window-do class librewolf librewolf; mode "default"
+    bindsym k exec --no-startup-id $i3/window-do instance ghostty $term; mode "default"
+    bindsym s exec --no-startup-id $i3/window-do class zathura zathura; mode "default"
+    bindsym q exec --no-startup-id $i3/window-do class QQ QQ; mode "default"
+    bindsym a exec --no-startup-id $i3/window-do class anki anki; mode "default"
+    bindsym e exec --no-startup-id $i3/window-do instance bluetui $term --class bluetui --title bluetui -- bluetui; mode "default"
+
+    bindsym g exec --no-startup-id $i3/window-do class gimp gimp; mode "default"
+    bindsym p exec --no-startup-id rofi-pass; mode "default"
+    bindsym x exec --no-startup-id $cmd_nightmode_toggle; mode "default"
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym space mode "default"
+}
+
+# Swap the focused window with the window in a direction without changing the
+# surrounding layout.
+mode "swap" {
+    bindsym $left mark --add "_swap", focus left, swap container with mark "_swap", focus left, unmark "_swap"
+    bindsym $down mark --add "_swap", focus down, swap container with mark "_swap", focus down, unmark "_swap"
+    bindsym $up mark --add "_swap", focus up, swap container with mark "_swap", focus up, unmark "_swap"
+    bindsym $right mark --add "_swap", focus right, swap container with mark "_swap", focus right, unmark "_swap"
+
+    bindsym Left mark --add "_swap", focus left, swap container with mark "_swap", focus left, unmark "_swap"
+    bindsym Down mark --add "_swap", focus down, swap container with mark "_swap", focus down, unmark "_swap"
+    bindsym Up mark --add "_swap", focus up, swap container with mark "_swap", focus up, unmark "_swap"
+    bindsym Right mark --add "_swap", focus right, swap container with mark "_swap", focus right, unmark "_swap"
+
+    bindsym s mode "default"
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+
+mode "brightness" {
+    bindsym k exec --no-startup-id $cmd_brightness_raise
+    bindsym j exec --no-startup-id $cmd_brightness_lower
+    bindsym b mode "default"
+    bindsym Escape mode "default"
+}
+
+# vim: set ft=conf:

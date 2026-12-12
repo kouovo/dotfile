@@ -1,0 +1,308 @@
+# Window rules translated from Sway. Wayland app_id criteria were mapped
+# to X11 class criteria. Verify individual values with xprop and adjust to
+# instance= where an application sets its identity there.
+# Styling rules from the Sway configuration were intentionally omitted.
+
+# >> Sticky windows
+for_window [class="^dragon$"] sticky enable
+
+# >> Fullscreen windows
+for_window [class="^wow.exe"] fullscreen enable
+for_window [class="^steam_app_"] fullscreen enable
+for_window [class="^spelunky.exe$"] fullscreen enable
+for_window [class="^dotnet$"] fullscreen enable
+for_window [class="^tModLoader.bin.x86_64$"] fullscreen enable
+for_window [class="^Terraria.bin.x86_64$"] fullscreen enable
+for_window [class="^crawl$"] fullscreen enable
+for_window [class="^brogue$"] fullscreen enable
+for_window [class="^th07.exe$"] fullscreen enable
+for_window [class="^pd2launcher.exe$"] fullscreen enable
+for_window [class="^edopro$"] fullscreen enable
+for_window [class="^edopro$"] fullscreen enable
+for_window [title="wayland_boomer"] fullscreen enable
+
+# >> Floating windows
+for_window [class="transmission-gtk" title="^Torrent Options$"] floating enable
+for_window [title="wayland-boomer"] floating enable
+for_window [class="zenity"] floating enable
+for_window [class="vpn"] floating enable, resize set width 1900 px height 1100 px, move position center
+for_window [class="floating"] floating enable
+for_window [class="ncmpcpp"] floating enable
+for_window [class="pot"] floating enable
+for_window [instance="^scratchpad$"] floating enable, resize set width 2500 px height 1500 px, move position center
+for_window [class="^wiki$"] floating enable, resize set width 3400 px height 1600 px, move position center
+for_window [instance="^bluetui$"] floating enable, resize set width 3100 px height 1600 px, move position center
+for_window [instance="^scratchpad_input$"] floating enable, resize set width 1800 px height 1400 px, move position center
+for_window [instance="^scratchpad_todo$"] floating enable, resize set width 25 ppt height 100 ppt, move position 75 ppt 0 ppt
+for_window [class="mpv" title=".* - mvi$"] floating enable, resize set width 1900 px height 1100 px, move position center
+for_window [title="SwayKeys"] floating enable
+for_window [class="^zoom$" title="Zoom Cloud Meetings"] floating enable, resize set width 1700 px height 1300 px, move position center
+    # PiP - See: https://github.com/swaywm/sway/issues/3095
+for_window [class="firefox" title="Picture-in-Picture"] floating enable
+for_window [class="zoom" title="Zoom Cloud Meetings"] floating enable
+for_window [title=".* is sharing your screen."] floating enable
+for_window [class="firefox" title="Firefox — Sharing Indicator"] floating enable
+for_window [class="Signal Beta" title="^Signal Desktop Preferences$"] floating enable
+for_window [class="Signal" title="^Signal Desktop Preferences$"] floating enable
+for_window [class="gimp-2.99" title="New Layer"] floating enable
+for_window [class="Nsxiv"] floating enable
+    # Battle net mouse input bugs out when not in floating mode
+for_window [class="^battle.net.exe$"] floating enable, resize set width 3360 px height 1800 px, move position center
+for_window [class="awakened-poe-trade"] floating enable, resize set width 1000 px height 1600 px, move position mouse
+for_window [class="^steam_app_0$" title="^Grim Dawn Community Launcher$"] fullscreen disable, floating enable
+    # The Flatpak Chromium "Open Files" dialog can only be identified by its
+    # "chrome" X11 class
+for_window [class="^chrome$"] floating enable, resize set width 2500 px height 1500 px, move position center
+
+# >> Non-floating windows
+for_window [class="^riotclientux.exe$"] floating disable
+
+# >> Dialogs
+set $handle_dialog "floating enable, move container to workspace current"
+for_window [class="soffice" title="Document Recovery$"] $handle_dialog
+for_window [class="chromium" title="Open File"] $handle_dialog
+for_window [class="firefox" title="^Enter name of file to save to…$"] $handle_dialog
+for_window [class="firefox" title="^Open File$"] $handle_dialog
+for_window [class="firefox" title="^Save As$"] $handle_dialog
+for_window [class="firefox" title="^Save Image$"] $handle_dialog
+for_window [class="firefox" title="File Upload"] $handle_dialog
+for_window [class="firefox" title="^Firefox - Choose User Profile$"] $handle_dialog
+for_window [class="firefox" title="^Developer Tools — "] $handle_dialog
+for_window [class="firefox" title="^Opening "] $handle_dialog
+for_window [class="firefox" title="^Extension: \(MetaMask\) - MetaMask Notification — Mozilla Firefox$"] $handle_dialog
+for_window [class="Chromium" title="^DevTools - "] $handle_dialog
+for_window [class="chromium-bin-browser" title="^Save File$"] $handle_dialog
+for_window [class="telegram-desktop" title="^Choose Files$"] $handle_dialog
+for_window [class="firefox" title="^Choose Application$"] $handle_dialog
+for_window [title="(?:Open|Save) (?:File|Folder|As)"] $handle_dialog
+for_window [class="pop-up,task_dialog,About"] $handle_dialog
+for_window [class="zenity"] $handle_dialog
+for_window [window_role="pop-up,task_dialog,About"] $handle_dialog
+for_window [window_type="dialog"] $handle_dialog
+for_window [window_type="utility"] $handle_dialog
+for_window [window_type="toolbar"] $handle_dialog
+for_window [window_type="splash"] $handle_dialog
+for_window [window_type="menu"] $handle_dialog
+for_window [window_type="dropdown_menu"] $handle_dialog
+for_window [window_type="popup_menu"] $handle_dialog
+for_window [window_type="tooltip"] $handle_dialog
+for_window [window_type="notification"] $handle_dialog
+
+# >> Automatically close these windows
+for_window [class="^steam$" title="^Steam - News$"] kill
+    # Fix for this bug: https://bugzilla.mozilla.org/show_bug.cgi?id=1564839
+    # If you do not kill the window, discord is stuck.
+for_window [class="firefox" title="^Firefox — Sharing Indicator$"] kill
+    # [class="firefox" title="^Firefox — Sharing Indicator$"] kill, exec notify-send "Sharing enabled"
+
+# >> Assign apps to workspaces
+    # >> 1: Browser
+assign [class="librewolf"] $ws1
+
+    # >> 2: Games
+assign [class="^Wine$"] $ws2
+assign [class="^sacred.exe$"] $ws2
+assign [class="^psobb.exe$"] $ws2
+assign [class="^nwmain-linux$"] $ws2
+assign [class="^lisa.x86_64$"] $ws2
+assign [class="^rpg_rt.exe$"] $ws2
+assign [class="^brogue$"] $ws2
+assign [class="^Shattered Pixel Dungeon$"] $ws2
+assign [class="live.na.exe"] $ws2
+assign [class="^streaming_client$"] $ws2
+assign [class="^jh$"] $ws2
+assign [class="^elonaplus.exe$"] $ws2
+assign [class="leagueclient.exe"] $ws2
+assign [class="leagueclientux.exe"] $ws2
+assign [class="veloren-voxygen"] $ws2
+assign [class="noita.exe"] $ws2
+assign [class="^wow.exe$"] $ws2
+assign [class="overwatch.exe"] $ws2
+assign [class="^th07.exe$"] $ws2
+assign [class="^wow-64.exe$"] $ws2
+assign [class="^dotnet$"] $ws2
+assign [class="^Terraria.bin.x86_64$"] $ws2
+assign [class="^riotclientservices.exe$"] $ws2
+assign [class="^tModLoader.bin.x86_64$"] $ws2
+assign [class="^league of legends.exe$"] $ws2
+assign [class="^cockatrice$"] $ws2
+assign [class="^EtG.x86_64$"] $ws2
+assign [class="^CoreKeeper$"] $ws2
+assign [class="^CrossCode$"] $ws2
+assign [class="^ia$"] $ws2
+assign [class="^t-engine64$"] $ws2
+assign [class="^t-engine$"] $ws2
+assign [class="^t-engine.exe$"] $ws2
+assign [class="^sil.exe$"] $ws2
+assign [class="^dota2$"] $ws2
+assign [class="^steam_app_"] $ws2
+assign [class="^steam_proton$"] $ws2
+assign [class="^heroesofthestorm_x64.exe$"] $ws2
+assign [class="^spelunky.exe$"] $ws2
+assign [class="^spel2.exe$"] $ws2
+assign [class="^ck2$"] $ws2
+assign [class="gw2-64.exe"] $ws2
+assign [class="gw2.exe"] $ws2
+assign [class="^deadcells$"] $ws2
+assign [class="^diablo iv.exe$"] $ws2
+assign [class="^clonehero$"] $ws2
+assign [class="^xanadu.exe$"] $ws2
+assign [class="^game.exe$" title="^Diablo II$"] $ws2
+assign [class="^d2r.exe$"] $ws2
+assign [class="^crawl$"] $ws2
+assign [title="^Chronicon$"] $ws2
+assign [class="^Halls of Torment$"] $ws2
+assign [class="^ChildrenOfMorta$"] $ws2
+assign [class="^factorio$"] $ws2
+assign [class="^ffxiv_dx11.exe$"] $ws2
+assign [class="^Overcooked2.x86_64$"] $ws2
+assign [class="^lt-love$"] $ws2
+assign [class="^Last Epoch.x86_64$"] $ws2
+assign [class="^war.exe$"] $ws2
+assign [class="^torchlight2.exe$"] $ws2
+assign [class="^CoQ.x86_64$"] $ws2
+assign [class="^Stardew Valley$"] $ws2
+assign [class="^pd2launcher.exe$"] $ws2
+assign [class="^gamescope$"] $ws2
+assign [class="^edopro$"] $ws2
+assign [class="^edopro$"] $ws2
+
+    # >> 3: Chat
+assign [class="chromium-bin-browser-chromium"] $ws3
+assign [class="chrome-discordapp.com__channels_@me-Default"] $ws3
+assign [class="chrome-chatgpt.com__-Default"] $ws3
+assign [class="chrome-zoom.us__meeting-Default"] $ws3
+assign [class="chrome-teams.microsoft.com__-Default"] $ws3
+assign [class="chrome-facebook.com__-Default"] $ws3
+assign [class="^chrome-meet.google.com__*-Default$"] $ws3
+assign [class="telegramdesktop"] $ws3
+assign [class="AyuGram"] $ws3
+assign [class="ayugram"] $ws3
+assign [class="^org.telegram.desktop$"] $ws3
+assign [class="-Telegram_Desktop$"] $ws3
+assign [class="wechat"] $ws3
+assign [class="QQ"] $ws3
+assign [class="zoom"] $ws3
+assign [class="Signal"] $ws3
+assign [class="Signal"] $ws3
+assign [class="signal"] $ws3
+assign [class="Signal Beta"] $ws3
+assign [class="Skype"] $ws3
+assign [class="^zoom$"] $ws3
+
+    # >> 4: Coding, notes and theorycrafting
+assign [instance="^editor$"] $ws4
+assign [class="^org$"] $ws4
+assign [class="^jetbrains-idea-ce$"] $ws4
+assign [class="^codium-url-handler$"] $ws4
+assign [class="^VSCodium$"] $ws4
+assign [class="emacs"] $ws4
+assign [class="^Emacs$"] $ws4
+assign [class="^path of building.exe"] $ws4
+assign [class="obsidian"] $ws4
+assign [class="sioyek"] $ws4
+assign [class="org.pwmt.zathura"] $ws4
+
+    # >> 5: System monitor
+assign [class="htop"] $ws5
+
+    # >> 6: Image, audio and video editing
+assign [class="com.github.maoschanz.drawing"] $ws6
+assign [class="^Gimp$"] $ws6
+assign [class="^[gG]imp$"] $ws6
+assign [class="gimp-2.99"] $ws6
+assign [class="audacity"] $ws6
+assign [class="audacity"] $ws6
+assign [class="Inkscape"] $ws6
+assign [class="org.kde.kdenlive"] $ws6
+assign [class="^blender-"] $ws6
+
+    # >> 7: Email
+assign [class="email"] $ws7
+assign [class="chrome-mail.proton.me__-Default"] $ws7
+
+    # >> 8: Tui
+assign [class="^lutris$"] $ws8
+assign [class="^net.lutris.Lutris$"] $ws8
+assign [class="Lutris"] $ws8
+assign [class="^steam$"] $ws8
+assign [title="^Steam$"] $ws8
+assign [class="gw2launcher.exe"] $ws8
+assign [class="airshipper"] $ws8
+assign [class="battle.net-setup.exe"] $ws8
+assign [class="^riotclientux.exe$"] $ws8
+assign [class="^nclauncher.exe$"] $ws8
+assign [class="^gfclient.exe$"] $ws8
+assign [class="^ffxivlauncher.exe$"] $ws8
+assign [class="^XIVLauncher.Core$"] $ws8
+assign [class="^battle.net.exe$"] $ws8
+
+    # >> 9: Music
+assign [class="chrome-open.spotify.com__-Default"] $ws9
+assign [class="SPlayer"] $ws9
+
+    # >> 10: Torrents and misc
+assign [class="Xephyr"] $ws10
+assign [class="Wine" title="Wine System Tray"] $ws10
+assign [class="^vpn$"] $ws10
+assign [class="deluge"] $ws10
+assign [class="sparkle"] $ws10
+assign [class="transmission-gtk"] $ws10
+assign [class="explorer.exe"] $ws10
+assign [class="^gamescope$" title="^Guild Wars 2$"] $ws10
+assign [class="anki"] $ws10
+    # [class="^gamescope$"] $ws10
+
+# The assign command does not work on Battle.net.
+# We can use "move container to workspace" as a workaround.
+# Could be a sway bug/regression
+# See: https://github.com/swaywm/sway/issues/6177#issuecomment-817962055
+for_window [class="^battle.net.exe$"] move container to workspace $ws8
+
+# >> Focus when launched
+for_window [class="^htop$"] focus
+for_window [instance="^btop$"] focus
+for_window [instance="^editor$"] focus
+for_window [class="librewolf"] focus
+for_window [class="^email$"] focus
+for_window [class="QQ"] focus
+for_window [class="wechat"] focus
+
+
+for_window [class="chrome-mail.proton.me__-Default"] focus
+for_window [class="^vpn$"] focus
+for_window [class="^pd2launcher.exe$"] focus
+
+# >> Disable focus when launched
+no_focus [class="awakened-poe-trade"]
+
+# >> Scratchpads
+# On spawn, use `move scratchpad` to mark as scratchpad.
+# Then move window back to current workspace.
+# This is to avoid having to double tap their keybind (once to spawn, and once
+# more to focus).
+for_window [instance="^scratchpad$"] move scratchpad, move container to workspace current
+for_window [instance="^scratchpad_input$"] move scratchpad, move container to workspace current
+for_window [instance="^scratchpad_todo$"] move scratchpad, move container to workspace current
+
+# >> Popup during fullscreen
+# This refers to a popup that is a child of the fullscreen window.
+# Other unrelated popups will not trigger this.
+# Omitted: popup_during_fullscreen is Sway-specific.
+
+# >> Workspace rules
+workspace_layout tabbed
+workspace_auto_back_and_forth yes
+
+# >> Mouse rules
+focus_follows_mouse no
+
+# https://obsidian.md/help/web-clipper/troubleshoot#Obsidian+opens+but+only+the+file+name+is+saved
+# Omitted: per-window focus_on_window_activation is not supported by i3.
+# Omitted: per-window focus_on_window_activation is not supported by i3.
+
+# >> Laptop lid
+# Log a message when the laptop lid is opened or closed.
+# bindswitch lid:toggle exec echo "Lid moved"
+
+

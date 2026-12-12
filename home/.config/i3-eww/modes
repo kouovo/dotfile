@@ -1,0 +1,129 @@
+# >> Eww widget keybinds
+mode "_powermenu" {
+        bindsym p exec '$eww/do-powermenu-action poweroff'
+        bindsym r exec '$eww/do-powermenu-action reboot'
+        bindsym s exec '$eww/do-powermenu-action suspend'
+        bindsym h exec '$eww/do-powermenu-action hibernate'
+        bindsym e exec '$eww/do-powermenu-action exit'
+        bindsym l exec '$eww/do-powermenu-action lock'
+
+        bindsym Return exec '$eww/do-powermenu-action confirm'
+        bindsym Backspace exec '$eww/do-powermenu-action clear'
+
+        bindsym Escape exec "$eww/manage hide powermenu"
+}
+
+# We are using this mode to pass input to eww e.g. when typing the password
+# when the screen is locked.
+# We had to resort to this because the eww input field cannot be auto-focused
+# and customized in a meaningful way.
+# Don't ask me where I'm going (I'm going insane)
+mode "_eww_input" {
+        bindsym space exec $eww/input-controller.sh " "
+        bindsym exclam exec $eww/input-controller.sh "!"
+        bindsym quotedbl exec $eww/input-controller.sh '"'
+        bindsym numbersign exec $eww/input-controller.sh "#"
+        bindsym Shift+4 exec $eww/input-controller.sh "$"
+        bindsym percent exec $eww/input-controller.sh "%"
+        bindsym ampersand exec $eww/input-controller.sh "&"
+        bindsym apostrophe exec $eww/input-controller.sh "'"
+        bindsym Shift+9 exec $eww/input-controller.sh "("
+        bindsym Shift+0 exec $eww/input-controller.sh ")"
+        bindsym asterisk exec $eww/input-controller.sh "*"
+        bindsym plus exec $eww/input-controller.sh "+"
+        bindsym comma exec $eww/input-controller.sh ","
+        bindsym minus exec $eww/input-controller.sh "-"
+        bindsym period exec $eww/input-controller.sh "."
+        bindsym slash exec $eww/input-controller.sh "/"
+        bindsym colon exec $eww/input-controller.sh ":"
+        bindsym semicolon exec $eww/input-controller.sh ";"
+        bindsym Shift+comma exec $eww/input-controller.sh "<"
+        bindsym equal exec $eww/input-controller.sh "="
+        bindsym greater exec $eww/input-controller.sh ">"
+        bindsym question exec $eww/input-controller.sh "?"
+        bindsym at exec $eww/input-controller.sh "@"
+        bindsym braceleft exec $eww/input-controller.sh "{"
+        bindsym bar exec $eww/input-controller.sh "|"
+        bindsym braceright exec $eww/input-controller.sh "}"
+        bindsym asciitilde exec $eww/input-controller.sh "~"
+        bindsym bracketleft exec $eww/input-controller.sh "["
+        bindsym bracketright exec $eww/input-controller.sh "]"
+        bindsym asciicircum exec $eww/input-controller.sh "^"
+        bindsym underscore exec $eww/input-controller.sh "_"
+        bindsym grave exec $eww/input-controller.sh '\`'
+        bindsym 0 exec $eww/input-controller.sh 0
+        bindsym 1 exec $eww/input-controller.sh 1
+        bindsym 2 exec $eww/input-controller.sh 2
+        bindsym 3 exec $eww/input-controller.sh 3
+        bindsym 4 exec $eww/input-controller.sh 4
+        bindsym 5 exec $eww/input-controller.sh 5
+        bindsym 6 exec $eww/input-controller.sh 6
+        bindsym 7 exec $eww/input-controller.sh 7
+        bindsym 8 exec $eww/input-controller.sh 8
+        bindsym 9 exec $eww/input-controller.sh 9
+        bindsym Shift+A exec $eww/input-controller.sh A
+        bindsym Shift+B exec $eww/input-controller.sh B
+        bindsym Shift+C exec $eww/input-controller.sh C
+        bindsym Shift+D exec $eww/input-controller.sh D
+        bindsym Shift+E exec $eww/input-controller.sh E
+        bindsym Shift+F exec $eww/input-controller.sh F
+        bindsym Shift+G exec $eww/input-controller.sh G
+        bindsym Shift+H exec $eww/input-controller.sh H
+        bindsym Shift+I exec $eww/input-controller.sh I
+        bindsym Shift+J exec $eww/input-controller.sh J
+        bindsym Shift+K exec $eww/input-controller.sh K
+        bindsym Shift+L exec $eww/input-controller.sh L
+        bindsym Shift+M exec $eww/input-controller.sh M
+        bindsym Shift+N exec $eww/input-controller.sh N
+        bindsym Shift+O exec $eww/input-controller.sh O
+        bindsym Shift+P exec $eww/input-controller.sh P
+        bindsym Shift+Q exec $eww/input-controller.sh Q
+        bindsym Shift+R exec $eww/input-controller.sh R
+        bindsym Shift+S exec $eww/input-controller.sh S
+        bindsym Shift+T exec $eww/input-controller.sh T
+        bindsym Shift+U exec $eww/input-controller.sh U
+        bindsym Shift+V exec $eww/input-controller.sh V
+        bindsym Shift+W exec $eww/input-controller.sh W
+        bindsym Shift+X exec $eww/input-controller.sh X
+        bindsym Shift+Y exec $eww/input-controller.sh Y
+        bindsym Shift+Z exec $eww/input-controller.sh Z
+        bindsym a exec $eww/input-controller.sh a
+        bindsym b exec $eww/input-controller.sh b
+        bindsym c exec $eww/input-controller.sh c
+        bindsym d exec $eww/input-controller.sh d
+        bindsym e exec $eww/input-controller.sh e
+        bindsym f exec $eww/input-controller.sh f
+        bindsym g exec $eww/input-controller.sh g
+        bindsym h exec $eww/input-controller.sh h
+        bindsym i exec $eww/input-controller.sh i
+        bindsym j exec $eww/input-controller.sh j
+        bindsym k exec $eww/input-controller.sh k
+        bindsym l exec $eww/input-controller.sh l
+        bindsym m exec $eww/input-controller.sh m
+        bindsym n exec $eww/input-controller.sh n
+        bindsym o exec $eww/input-controller.sh o
+        bindsym p exec $eww/input-controller.sh p
+        bindsym q exec $eww/input-controller.sh q
+        bindsym r exec $eww/input-controller.sh r
+        bindsym s exec $eww/input-controller.sh s
+        bindsym t exec $eww/input-controller.sh t
+        bindsym u exec $eww/input-controller.sh u
+        bindsym v exec $eww/input-controller.sh v
+        bindsym w exec $eww/input-controller.sh w
+        bindsym x exec $eww/input-controller.sh x
+        bindsym y exec $eww/input-controller.sh y
+        bindsym z exec $eww/input-controller.sh z
+
+        # Backslash is a bit tricky to handle and we generally do not need to
+        # type it in our widgets
+        # backslash exec $eww/input-controller.sh 'backslash'
+
+        bindsym Shift+Tab exec $eww/input-controller.sh 's-tab'
+        bindsym Tab exec $eww/input-controller.sh 'tab'
+        bindsym Backspace exec $eww/input-controller.sh 'backspace'
+        bindsym Control+Backspace exec $eww/input-controller.sh 'c-backspace'
+        bindsym Escape exec $eww/input-controller.sh 'escape'
+        bindsym Return exec $eww/input-controller.sh 'return'
+}
+
+# vim: set ft=conf:

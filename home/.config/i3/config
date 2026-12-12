@@ -1,0 +1,19 @@
+# i3 configuration translated from ~/.config/sway.
+# SwayFX-only effects, gaps, Eww widgets, and other unsupported styling are omitted.
+# The portable color and titlebar settings are kept in colors/appearance.
+
+include globals
+include colors
+include appearance
+include input
+include output
+include modes
+include keys
+include rules
+include autostart
+include bugfix
+
+# Eww widget binding modes (the file is kept with the i3-specific Eww copy).
+include ../i3-eww/modes
+
+# vim:set ft=conf:

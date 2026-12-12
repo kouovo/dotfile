@@ -1,0 +1,4 @@
+# Sway-specific shortcuts-inhibitor and Eww bug fixes have no direct i3
+# equivalent and are intentionally left out of this first logic-only port.
+
+# vim:set ft=conf:

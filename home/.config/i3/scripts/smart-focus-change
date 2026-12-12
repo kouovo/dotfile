@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+# Cycle focus in the direction that matches the current i3 layout.
+layout="$(i3-msg -t get_tree | jq -r 'recurse(
+    .focus[0] as $target
+    | (.nodes + .floating_nodes)[]
+    | select(.id == $target)
+    ) | .layout' | tail -n 1)"
+direction="$1"
+
+if [[ "$layout" == "tabbed" || "$layout" == "splith" ]]; then
+    if [[ "$direction" == "next" ]]; then
+        i3-msg focus right
+    elif [[ "$direction" == "prev" ]]; then
+        i3-msg focus left
+    fi
+elif [[ "$layout" == "stacked" || "$layout" == "splitv" ]]; then
+    if [[ "$direction" == "next" ]]; then
+        i3-msg focus down
+    elif [[ "$direction" == "prev" ]]; then
+        i3-msg focus up
+    fi
+else
+    i3-msg focus mode_toggle
+fi

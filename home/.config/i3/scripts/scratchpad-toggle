@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+
+# Toggle an i3 scratchpad window. The first argument is an i3 criteria string;
+# the second is the command used when the window does not exist.
+query="$1"
+spawn_command="$2"
+
+success() {
+    jq -e '.[0].success == true' >/dev/null 2>&1 <<< "$1"
+}
+
+query_focused="${query//\]/ workspace=__focused__ con_id=__focused__]}"
+focused_result="$(i3-msg "$query_focused" focus 2>/dev/null || true)"
+if success "$focused_result"; then
+    i3-msg "$query move scratchpad" >/dev/null
+    exit 0
+fi
+
+existing_result="$(i3-msg "$query" focus 2>/dev/null || true)"
+if success "$existing_result"; then
+    i3-msg "$query scratchpad show, focus" >/dev/null
+else
+    i3-msg exec "$spawn_command" >/dev/null
+fi

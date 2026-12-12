@@ -1,0 +1,7 @@
+[tools]
+pnpm = "latest"
+node = "24.11.1"
+usage = "latest"
+helm = "latest"
+k3d = "latest"
+kubectl = "latest"
