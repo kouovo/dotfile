@@ -59,6 +59,8 @@ return {
 				},
 				notifier = {
 					timeout = 5000, -- default timeout in ms
+					top_down = false, -- stack notifications from the bottom-right corner
+					margin = { top = 0, right = 1, bottom = 1 }, -- keep clear of statusline/cmdline
 				},
 				bufdelete = {},
 				statuscolumn = {
@@ -303,6 +305,12 @@ return {
 			vim.keymap.set("n", "<leader>sR", function()
 				Snacks.picker.resume()
 			end, { desc = "Resume" })
+			vim.keymap.set("n", "<leader>sl", function()
+				require("config.stdlib").files()
+			end, { desc = "Stdlib Files" })
+			vim.keymap.set("n", "<leader>sL", function()
+				require("config.stdlib").grep()
+			end, { desc = "Stdlib Grep" })
 			-- LSP
 			vim.keymap.set("n", "gd", function()
 				Snacks.picker.lsp_definitions()

@@ -130,8 +130,9 @@ end
 -- list-window keys of snacks we shadow so single-key actions fire without delay
 local SHADOWED = { "gg", "zb", "zt", "zz" }
 
---- Show an action menu. The list is focused: an action's key runs it at once,
---- `/` filters, <CR> runs the highlighted action, <Esc> cancels.
+--- Show an action menu. It opens in search (insert mode in the input): type to
+--- filter, <CR> runs the highlighted action. <Esc> leaves insert mode, where an
+--- action's key runs it at once and `/` goes back to searching; <Esc> again cancels.
 ---@param acts { key: string, label: string, fn: function }[]
 ---@param hooks? table M.hold(picker) for pickers, M.keep_view() for buffers;
 ---  `hooks.select` overrides the select function (default Snacks.picker.select)
@@ -154,6 +155,11 @@ function M.menu(prompt, acts, hooks)
 		end
 	end
 	local actions, keys = {}, {}
+	-- input window (normal mode): single-key actions too, `/` re-enters search
+	actions.embark_search = function()
+		vim.cmd("startinsert!")
+	end
+	local input_keys = { ["/"] = { "embark_search", mode = "n", desc = "Search actions" } }
 	for _, k in ipairs(SHADOWED) do
 		keys[k] = false
 	end
@@ -166,16 +172,21 @@ function M.menu(prompt, acts, hooks)
 			end)
 		end
 		keys[a.key] = { name, mode = "n", desc = a.label }
+		if a.key ~= "/" then
+			input_keys[a.key] = { name, mode = "n", desc = a.label }
+		end
 	end
-	-- coming from a picker input we're in insert mode; the menu's keys are normal-mode
-	vim.cmd.stopinsert()
 	local select = hooks and hooks.select or Snacks.picker.select
 	select(acts, {
 		prompt = prompt,
 		format_item = function(a)
 			return ("%-3s %s"):format(a.key, a.label)
 		end,
-		snacks = { focus = "list", actions = actions, win = { list = { keys = keys } } },
+		snacks = {
+			focus = "input",
+			actions = actions,
+			win = { input = { keys = input_keys }, list = { keys = keys } },
+		},
 	}, function(choice)
 		-- on close select schedules on_choice(nil) before our action runs; defer so the action wins
 		vim.schedule(function()

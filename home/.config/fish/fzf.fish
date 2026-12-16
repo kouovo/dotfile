@@ -4,9 +4,16 @@
 # tmux points FZF_DEFAULT_OPTS_FILE at the same files for its own run-shell
 # scripts (see tmux/conf/palette.conf).
 function _fzf_follow_color_theme --on-variable fish_terminal_color_theme
-    set -l theme dark # also for "unknown" (terminal did not report yet)
-    test "$fish_terminal_color_theme" = light; and set theme light
-    set -gx FZF_DEFAULT_OPTS_FILE $HOME/.config/fzf/$theme.opts
+    switch "$fish_terminal_color_theme"
+        case light dark
+            set -gx FZF_DEFAULT_OPTS_FILE $HOME/.config/fzf/$fish_terminal_color_theme.opts
+        case '*'
+            # Theme unknown: non-interactive `fish -c` (e.g. tmux popups, whose
+            # tmux already exported the right file) or the terminal has not
+            # reported yet. Keep an inherited value, default to dark otherwise.
+            set -q FZF_DEFAULT_OPTS_FILE
+            or set -gx FZF_DEFAULT_OPTS_FILE $HOME/.config/fzf/dark.opts
+    end
 end
 _fzf_follow_color_theme
 

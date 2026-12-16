@@ -4,6 +4,16 @@ end
 
 set -g fish_key_bindings fish_hybrid_key_bindings
 
+# Inside tmux, Ctrl+D must not exit the shell (which closes the pane):
+# it only deletes the char under the cursor. Use `exit` to leave.
+function fish_user_key_bindings
+    if set -q TMUX
+        for mode in default insert visual
+            bind -M $mode ctrl-d delete-char
+        end
+    end
+end
+
 fish_add_path /opt/homebrew/bin
 fish_add_path /opt/homebrew/sbin
 fish_add_path $HOME/go/bin
