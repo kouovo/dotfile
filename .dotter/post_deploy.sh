@@ -8,11 +8,61 @@ chmod 600 "$HOME/.ssh/config"
 
 # Directory-level symlinks (dotter only links individual files)
 {{#if dotter.packages.ai}}
+# Global agent skills: a separate git repo cloned to ~/dev/skills, symlinked to ~/.agents/skills
+skills_repo="$(sh scripts/envget.sh GITHUB_USER)/skills"
+skills_dir="$HOME/dev/skills"
+if [ ! -d "$skills_dir" ]; then
+    mkdir -p "$(dirname "$skills_dir")"
+    if GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes" \
+        git clone "git@github.com:$skills_repo.git" "$skills_dir" 2>/dev/null; then
+        echo "==> Cloned $skills_repo into $skills_dir (SSH)"
+    elif command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1 \
+        && gh repo clone "$skills_repo" "$skills_dir"; then
+        echo "==> Cloned $skills_repo into $skills_dir (gh)"
+    else
+        echo "!! Could not clone $skills_repo into $skills_dir." >&2
+        echo "!! Set up the 1Password SSH agent or run 'gh auth login', then rerun 'dotter deploy'." >&2
+    fi
+fi
+if [ -d "$skills_dir/skills" ]; then
+    mkdir -p "$HOME/.agents"
+    if [ -d "$HOME/.agents/skills" ] && [ ! -L "$HOME/.agents/skills" ]; then
+        rmdir "$HOME/.agents/skills" 2>/dev/null || true
+    fi
+    ln -sfn "$skills_dir/skills" "$HOME/.agents/skills"
+fi
 ln -sfn ../.agents/skills "$HOME/.claude/skills"
+# pi and claude config live in the same repo: pi/ mirrors ~/.pi/agent,
+# claude/ mirrors ~/.claude. Runtime state (auth, sessions, caches) stays in place.
+if [ -d "$skills_dir/pi" ]; then
+    pi_agent_dir="$HOME/.pi/agent"
+    mkdir -p "$pi_agent_dir/extensions"
+    for f in AGENTS.md mcp.json models.json settings.json web-search.json; do
+        ln -sfn "$skills_dir/pi/$f" "$pi_agent_dir/$f"
+    done
+    for d in agents packages; do
+        if [ -d "$pi_agent_dir/$d" ] && [ ! -L "$pi_agent_dir/$d" ]; then
+            rm -rf "$pi_agent_dir/$d"
+        fi
+        ln -sfn "$skills_dir/pi/$d" "$pi_agent_dir/$d"
+    done
+    # ~/.pi/agent/extensions holds local leftovers too, so link our entries only
+    for entry in "$skills_dir/pi/extensions"/*; do
+        name=$(basename "$entry")
+        if [ -d "$pi_agent_dir/extensions/$name" ] && [ ! -L "$pi_agent_dir/extensions/$name" ]; then
+            rm -rf "$pi_agent_dir/extensions/$name"
+        fi
+        ln -sfn "$entry" "$pi_agent_dir/extensions/$name"
+    done
+    chmod 600 "$skills_dir/pi/models.json" 2>/dev/null || true
+fi
+if [ -d "$skills_dir/claude" ]; then
+    mkdir -p "$HOME/.claude"
+    ln -sfn "$skills_dir/claude/settings.json" "$HOME/.claude/settings.json"
+fi
 mkdir -p "$HOME/.gemini/config"
 ln -sfn ../../.pi/agent/packages/pi-interactive-subagents/pi-extension/subagents/agy-hooks/hooks.json \
     "$HOME/.gemini/config/hooks.json"
-chmod 600 home/.pi/agent/models.json
 {{/if}}
 ln -sfn "{{dotter.current_dir}}/misc/pics" "$HOME/pics"
 

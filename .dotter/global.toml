@@ -92,8 +92,7 @@ default_target_type = "symbolic"
 "rime/default.custom.yaml" = "~/Library/Rime/default.custom.yaml"
 "rime/rime_ice.custom.yaml" = "~/Library/Rime/rime_ice.custom.yaml"
 
-# AI tools: pi, claude, agents skills
+# AI tools (pi, claude): skills, agents, and settings all live in kouovo/skills
+# (~/dev/skills). post_deploy clones the repo and symlinks its entries into
+# ~/.pi/agent and ~/.claude, so nothing is deployed from this repo.
 [ai.files]
-"home/.agents" = "~/.agents"
-"home/.claude" = "~/.claude"
-"home/.pi" = "~/.pi"
