@@ -239,4 +239,6 @@
   )
 )
 
-(defvar current-window-json '{ "title": "Desktop", "desc": "" }') ; Updated by sway-current-window.py
+(deflisten current-window-json
+  :initial '{ "title": "Desktop", "desc": "" }'
+  `"$HOME/.config/eww/scripts/daemons/sway-current-window.py"`)

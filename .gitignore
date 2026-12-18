@@ -17,6 +17,7 @@ home/.config/eww/colors.yuck
 home/.config/i3-eww/colors*.scss
 home/.config/i3-eww/colors.yuck
 home/.config/sway/colors
+home/.config/sway/client-colors
 home/.config/i3/colors
 home/.config/rofi/colors.rasi
 home/.config/tmux/conf/colors*.conf

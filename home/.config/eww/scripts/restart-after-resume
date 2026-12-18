@@ -6,14 +6,20 @@ set -eu
 # windows are created while the compositor still has no usable monitor.
 runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
+# A socket file can outlive its Sway process, and this service may keep a
+# SWAYSOCK from an earlier Sway instance.  Only accept a socket that answers.
+socket_alive() {
+    [ -S "$1" ] && swaymsg -s "$1" -t get_version >/dev/null 2>&1
+}
+
 find_sway_socket() {
-    if [ -n "${SWAYSOCK:-}" ] && [ -S "$SWAYSOCK" ]; then
+    if [ -n "${SWAYSOCK:-}" ] && socket_alive "$SWAYSOCK"; then
         printf '%s\n' "$SWAYSOCK"
         return 0
     fi
 
     for socket in "$runtime_dir"/sway-ipc.*.sock; do
-        if [ -S "$socket" ]; then
+        if socket_alive "$socket"; then
             printf '%s\n' "$socket"
             return 0
         fi
@@ -37,6 +43,8 @@ for _ in $(seq 1 60); do
         # wl_output name.  Give the Wayland clients a short settling period.
         sleep 2
         pkill -x eww || true
+        SWAYSOCK="$(find_sway_socket)"
+        export SWAYSOCK
         exec "$HOME/.config/eww/scripts/init"
     fi
     sleep 0.25

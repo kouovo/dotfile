@@ -19,6 +19,9 @@ exec {
     # - systemd
     systemctl --user import-environment DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME QT_QPA_PLATFORMTHEME_QT6 QT_IM_MODULE QT_WAYLAND_DECORATION GTK_THEME
     systemctl --user start sway-session.target
+    # The target stays active across Sway restarts, so the start above is a
+    # no-op then.  Restart the resume watcher so it picks up the new SWAYSOCK.
+    systemctl --user restart eww-resume.service
     # - non-systemd
     dbus-update-activation-environment --systemd DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME QT_QPA_PLATFORMTHEME_QT6 QT_IM_MODULE QT_WAYLAND_DECORATION GTK_THEME
 

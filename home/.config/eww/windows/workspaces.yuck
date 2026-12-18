@@ -7,16 +7,16 @@
        :vexpand false
        :space-evenly false
        :spacing "${round(3 * get_env("EWW_SCALE"), 0)}"
-    (workspace-indicator :i 1 :class "${ws1}")
-    (workspace-indicator :i 2 :class "${ws2}")
-    (workspace-indicator :i 3 :class "${ws3}")
-    (workspace-indicator :i 4 :class "${ws4}")
-    (workspace-indicator :i 5 :class "${ws5}")
-    (workspace-indicator :i 6 :class "${ws6}")
-    (workspace-indicator :i 7 :class "${ws7}")
-    (workspace-indicator :i 8 :class "${ws8}")
-    (workspace-indicator :i 9 :class "${ws9}")
-    (workspace-indicator :i 10 :class "${ws10}")))
+    (workspace-indicator :i 1 :class "${workspaces[0]}")
+    (workspace-indicator :i 2 :class "${workspaces[1]}")
+    (workspace-indicator :i 3 :class "${workspaces[2]}")
+    (workspace-indicator :i 4 :class "${workspaces[3]}")
+    (workspace-indicator :i 5 :class "${workspaces[4]}")
+    (workspace-indicator :i 6 :class "${workspaces[5]}")
+    (workspace-indicator :i 7 :class "${workspaces[6]}")
+    (workspace-indicator :i 8 :class "${workspaces[7]}")
+    (workspace-indicator :i 9 :class "${workspaces[8]}")
+    (workspace-indicator :i 10 :class "${workspaces[9]}")))
 
 (defwidget workspace-indicator [i class]
   (eventbox :cursor "hand2"
@@ -33,13 +33,7 @@
          :hexpand false
          :vexpand false)))
 
-(defvar ws1 "empty")
-(defvar ws2 "empty")
-(defvar ws3 "empty")
-(defvar ws4 "empty")
-(defvar ws5 "empty")
-(defvar ws6 "empty")
-(defvar ws7 "empty")
-(defvar ws8 "empty")
-(defvar ws9 "empty")
-(defvar ws10 "empty")
+; Indicator class per workspace 1..10: "focused", "" (has windows) or "empty".
+(deflisten workspaces
+  :initial '["empty", "empty", "empty", "empty", "empty", "empty", "empty", "empty", "empty", "empty"]'
+  `"$HOME/.config/eww/scripts/daemons/sway-workspaces.py"`)

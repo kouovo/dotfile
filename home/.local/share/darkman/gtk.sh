@@ -1,7 +1,8 @@
 #!/bin/sh
 # darkman hook: $1 is "dark" or "light".
-# xdg-desktop-portal is not running (graphical-session.target inactive on Sway),
-# so darkman can't provide color-scheme through the portal. Set it directly here.
+# GTK3 has no color-scheme setting, so it needs the dark/light theme name.
+# color-scheme is also written for programs that read GSettings directly instead
+# of the portal (where darkman provides it).
 # Kitty auto-switches via *.auto.conf files, no manual set-colors needed.
 case "$1" in
   dark) gtk_theme=adw-gtk3-dark scheme=prefer-dark ;;

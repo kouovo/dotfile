@@ -16,4 +16,6 @@
       (box :class "microphone-indicator ${microphone}"))))
 
 (defvar microphone-indicator-visible false)
-(defvar microphone "")
+(deflisten microphone
+  :initial ""
+  `"$HOME/.config/eww/scripts/daemons/microphone.sh"`)

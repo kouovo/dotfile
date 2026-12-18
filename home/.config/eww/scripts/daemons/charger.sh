@@ -1,19 +1,22 @@
-#!/bin/sh
-file="$(find /sys/class/power_supply/A*/online)"
+#!/usr/bin/env bash
+# Feeds (deflisten charger) in globals.yuck: prints "true" while AC power is
+# online and "false" otherwise, once at start and again on every change.
+# udev reports power_supply changes immediately and, unlike acpi_listen, does
+# not depend on acpid running.
+
+file=$(find /sys/class/power_supply/A*/online | head -n 1)
+last=
 
 update() {
-    if [[ $(<$file) == "1" ]]; then
-        eww update charger=true
-    else
-        eww update charger=false
+    local online=false
+    [[ "$(<"$file")" == 1 ]] && online=true
+    if [[ "$online" != "$last" ]]; then
+        echo "$online"
+        last=$online
     fi
 }
 
 update
-if [ "$1" == "oneshot" ]; then
-    exit
-fi
-
-acpi_listen | grep --line-buffered ac_adapter | while read -r line ; do
+udevadm monitor --udev --subsystem-match=power_supply | while read -r _; do
     update
 done

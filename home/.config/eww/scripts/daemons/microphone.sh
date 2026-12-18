@@ -1,29 +1,42 @@
 #!/usr/bin/env bash
-old_source=$(pactl get-default-source)
-old_status=-1
-update() {
-    default_source=$(pactl get-default-source)
-    info="$(pactl get-source-mute "$default_source")"
-    status="$([[ "$info" == *"Mute: yes"* ]] && echo off || echo on)"
+# Feeds (deflisten microphone) in globals.yuck: prints "on" or "off" for the
+# default source once at start and again whenever it changes.
 
-    if [[ "$default_source" != "$old_source" ]]; then
-        device=$(pactl list sources | awk '/Name: '$default_source'/{nr[NR+1]}; NR in nr {print substr($0, index($0, $2))}')
-        notify-send.sh -R /tmp/recording-device-notification --urgency low "Recording device" "$device"
-        old_source="$default_source"
+last_source=$(pactl get-default-source)
+last_status=
+
+notify_source_change() {
+    local source="$1" device
+    device=$(pactl list sources | awk '/Name: '"$source"'/{nr[NR+1]}; NR in nr {print substr($0, index($0, $2))}')
+    notify-send.sh -R /tmp/recording-device-notification --urgency low "Recording device" "$device"
+}
+
+update() {
+    local source status
+    source=$(pactl get-default-source)
+    if [[ "$(pactl get-source-mute "$source")" == *"Mute: yes"* ]]; then
+        status=off
+    else
+        status=on
     fi
 
-    # Only update if status changed
-    if [ "$old_status" != "$status" ]; then
-        eww update microphone="$status"
-        old_status=$status
+    if [[ "$source" != "$last_source" ]]; then
+        notify_source_change "$source"
+        last_source=$source
+    fi
+
+    if [[ "$status" != "$last_status" ]]; then
+        echo "$status"
+        last_status=$status
     fi
 }
 
-update
-if [ "$1" == "oneshot" ]; then
-    exit
-fi
-
-LANG=C pactl subscribe 2> /dev/null | grep --line-buffered "source #" | while read -r line ; do
+# Eww does not restart a deflisten command that exits, so reconnect when the
+# audio server goes away (e.g. a PipeWire restart).
+while true; do
     update
+    LANG=C pactl subscribe 2>/dev/null | grep --line-buffered "source #" | while read -r _; do
+        update
+    done
+    sleep 1
 done

@@ -86,7 +86,9 @@ else
     open_all
 fi
 
-# Start eww script daemons if not already running
+# Start the remaining script daemons if not already running.  These only react
+# to events (show/hide windows, input pipes) and hold no bar state; scripts that
+# feed bar values are deflisten commands run by Eww itself (see globals.yuck).
 # shellcheck disable=2009
 running_daemons="$(ps x | grep "$eww")"
 start() {
@@ -108,12 +110,6 @@ start() {
 sleep 1
 
 # Daemons
-start sway-workspaces.py
 start sway-modes.py
 start sway-split-indicator.py
-start sway-current-window.py
-start microphone.sh
-start volume.sh
-start charger.sh
-start media.sh
 start input-buffer.sh lockscreen

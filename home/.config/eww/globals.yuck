@@ -16,16 +16,24 @@
 ; read by scripts/input-sink-lockscreen.sh; it is not stored in this repo.
 (defvar screen-locked false)
 
+; Values fed by long-running scripts are deflisten, not defvar + `eww update`:
+; Eww starts these scripts itself, so every Eww (re)start (resume, reload)
+; gets fresh values instead of falling back to the defaults.
+
 ; We use charger.sh instead of EWW_BATTERY because charger status updates
 ; instantly in the former vs the maximum ~2 sec delay of the latter
-(defvar charger false) ; updated by charger.sh script
+(deflisten charger
+  :initial "false"
+  `"$HOME/.config/eww/scripts/daemons/charger.sh"`)
 
-(defvar volume "0") ; updated by volume.sh script
-(defvar volume-muted "") ; updated by volume.sh script
+(deflisten volume
+  :initial "0"
+  `"$HOME/.config/eww/scripts/daemons/volume.sh"`)
 
-(defvar media-art "") ; updated by media.sh script
-(defvar media-json '{ "status": "paused", "position": "", "length": "", "artist": "N/A", "title": "N/A" }') ; updated by media.sh script
-(defvar media-progress "0") ; updated by media.sh script
+; Also carries "progress" (0-100) and "art" (cover image path); see media.sh.
+(deflisten media-json
+  :initial '{ "status": "paused", "position": "", "length": "", "artist": "N/A", "title": "N/A", "progress": "0", "art": "" }'
+  `"$HOME/.config/eww/scripts/daemons/media.sh"`)
 
 ; Current darkman mode ("dark"/"light"). Every window's root widget gets the
 ; class "theme-${theme}" so colors switch at runtime (see eww.scss).

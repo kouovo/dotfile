@@ -40,7 +40,7 @@ if [ -d "$skills_dir/pi" ]; then
     for f in AGENTS.md mcp.json models.json settings.json web-search.json; do
         ln -sfn "$skills_dir/pi/$f" "$pi_agent_dir/$f"
     done
-    for d in agents packages; do
+    for d in agents; do
         if [ -d "$pi_agent_dir/$d" ] && [ ! -L "$pi_agent_dir/$d" ]; then
             rm -rf "$pi_agent_dir/$d"
         fi
@@ -61,7 +61,7 @@ if [ -d "$skills_dir/claude" ]; then
     ln -sfn "$skills_dir/claude/settings.json" "$HOME/.claude/settings.json"
 fi
 mkdir -p "$HOME/.gemini/config"
-ln -sfn ../../.pi/agent/packages/pi-interactive-subagents/pi-extension/subagents/agy-hooks/hooks.json \
+ln -sfn ../../.pi/agent/extensions/pi-interactive-subagents/pi-extension/subagents/agy-hooks/hooks.json \
     "$HOME/.gemini/config/hooks.json"
 {{/if}}
 ln -sfn "{{dotter.current_dir}}/misc/pics" "$HOME/pics"

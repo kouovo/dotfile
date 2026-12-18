@@ -14,12 +14,8 @@ bindsym --to-code {
     # Plain kitty window (the tmux terminal is on $mod+g)
     $mod+Return exec $term
 
-    # Reload sway only
-    # $mod+Shift+r reload
-    # Reload sway and eww
-    $mod+Shift+r reload; exec '$eww/daemons-force-update'
-    # Force eww daemons to update their respective variables
-    # $mod+Control+Shift+r exec '$eww/daemons-force-update'
+    # Reload sway. Eww values need no refresh: Eww runs their deflisten scripts.
+    $mod+Shift+r reload
     $mod+Control+r exec pkill eww; exec ~/.config/eww/scripts/init
 
 

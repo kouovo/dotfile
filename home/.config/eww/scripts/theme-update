@@ -1,6 +1,0 @@
-
-"$eww/daemons/charger.sh" oneshot &
-"$eww/daemons/microphone.sh" oneshot &
-"$eww/daemons/volume.sh" oneshot &
-"$eww/daemons/sway-current-window.py" oneshot &
-"$eww/daemons/sway-workspaces.py" oneshot &
