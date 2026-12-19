@@ -16,7 +16,7 @@ bindsym --to-code {
 
     # Reload sway. Eww values need no refresh: Eww runs their deflisten scripts.
     $mod+Shift+r reload
-    $mod+Control+r exec pkill eww; exec ~/.config/eww/scripts/init
+    $mod+Control+r exec ~/.config/eww/scripts/init --restart
 
 
     # >> Workspaces

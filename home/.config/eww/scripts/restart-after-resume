@@ -1,9 +1,11 @@
 #!/bin/sh
 set -eu
 
-# The outputs are removed and re-created during resume.  Do not restart Eww
-# until Sway reports at least one usable output again, otherwise layer-shell
-# windows are created while the compositor still has no usable monitor.
+# The outputs are removed and re-created during resume.  Wait until Sway
+# reports at least one usable output again before restoring the bar, otherwise
+# layer-shell windows are created while the compositor still has no usable
+# monitor.  `init` reopens the bar in the running daemon and only starts a new
+# daemon when Eww is not reachable.
 runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
 # A socket file can outlive its Sway process, and this service may keep a
@@ -42,7 +44,6 @@ for _ in $(seq 1 60); do
         # Sway may report an output slightly before GTK/Eww receives its
         # wl_output name.  Give the Wayland clients a short settling period.
         sleep 2
-        pkill -x eww || true
         SWAYSOCK="$(find_sway_socket)"
         export SWAYSOCK
         exec "$HOME/.config/eww/scripts/init"
@@ -50,5 +51,5 @@ for _ in $(seq 1 60); do
     sleep 0.25
 done
 
-printf '%s\n' 'Eww resume restart: no usable output became ready' >&2
+printf '%s\n' 'Eww resume restore: no usable output became ready' >&2
 exit 1

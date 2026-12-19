@@ -5,12 +5,16 @@ restart="$HOME/.config/eww/scripts/restart-after-resume"
 lock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/eww-resume.lock"
 
 restart_once() {
-    (
-        # A resume signal can be delivered more than once.  Do not start
-        # competing Eww restarts if that happens.
-        flock -n 9 || exit 0
-        "$restart"
-    ) 9>"$lock"
+    # A resume signal can be delivered more than once.  Do not run competing
+    # restarts if that happens.  `flock -o` keeps the lock in flock itself, so
+    # the Eww processes started by the command never inherit the lock fd.
+    rc=0
+    flock -n -o -E 75 "$lock" "$restart" || rc=$?
+    case "$rc" in
+        0) ;;
+        75) printf '%s\n' 'Eww resume restart already in progress; skipping duplicate signal' >&2 ;;
+        *) printf 'Eww resume restart failed (exit %s)\n' "$rc" >&2 ;;
+    esac
 }
 
 # logind emits PrepareForSleep(true) before sleep and
