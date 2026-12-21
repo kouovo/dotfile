@@ -44,11 +44,11 @@
   :initial "NET 0B/s ↑ 0B/s ↓"
   `"$HOME/.config/eww/scripts/net-speed"`)
 
-; Pomodoro state, read from the tmux session managed by sway/scripts/pomo.
-(defpoll pomo-json
+; External working memory state, read from the ctx CLI.
+(defpoll ctx-json
   :interval "1s"
-  :initial '{"text": "POMO --", "state": "off"}'
-  `"$HOME/.config/sway/scripts/pomo" status`)
+  :initial '{"text": "CTX --", "state": "off", "title": "", "context": "", "inbox": 0, "elapsed": "", "spent": ""}'
+  `"$HOME/.local/bin/ctx" status --json`)
 
 (defpoll date-json
   :interval "10s"

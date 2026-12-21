@@ -1,5 +1,6 @@
 ; >>> Variables and constants
 ; ---------------------------
+(include "scale.yuck")
 (include "colors.yuck")
 (include "globals.yuck")
 

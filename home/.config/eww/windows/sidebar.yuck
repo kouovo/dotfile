@@ -15,7 +15,7 @@
     :reveal "${sidebar-visible}"
     :duration "${revealer-duration}"
     (eventbox
-      :width "${300 * get_env("EWW_SCALE")}"
+      :width "${300 * eww-scale}"
       :onmiddleclick "${eww-scripts}/manage hide sidebar &"
       ; Enable this to hide the sidebar when cursor leaves
       ; :onhoverlost "${eww-scripts}/manage hide sidebar &"
@@ -29,7 +29,7 @@
         (overlay
           ; Has to be large enough to make page indicators stable in each tab
           ; Affects the whole sidebar height
-          :height "${554 * get_env("EWW_SCALE")}"
+          :height "${554 * eww-scale}"
           (box :class "main"
             ; >> Home page
             (box
@@ -223,12 +223,12 @@
                     (circular-progress
                       :class "backdrop"
                       :style "${(media-hover == "hover") ? "opacity: 0" : ""}"
-                      :thickness "${8 * get_env("EWW_SCALE")}"
+                      :thickness "${8 * eww-scale}"
                       :value "50"
                       :start-at 50
                       :clockwise false)
                     (circular-progress
-                      :thickness "${8 * get_env("EWW_SCALE")}"
+                      :thickness "${8 * eww-scale}"
                       :style "${(media-hover == "hover") ? "opacity: 0" : ""}"
                       ; Since we want only the bottom half-circle to be used for
                       ; progress, we always divide progress by 2. Max value should
@@ -367,7 +367,7 @@
                   :class "side-buttons"
                   :space-evenly false
                   :valign "center"
-                  :spacing "${6 * get_env("EWW_SCALE")}"
+                  :spacing "${6 * eww-scale}"
                   (box :class "container gameboy-b"
                     (eventbox
                       :cursor "hand2"
@@ -517,18 +517,18 @@
             :valign "center"
             :space-evenly false
             :orientation "vertical"
-            :spacing "${6 * get_env("EWW_SCALE")}"
+            :spacing "${6 * eww-scale}"
             (box :class "title" :halign "start" "${task.title}")
             (box
               :class "when"
               :halign "start"
               :valign "center"
               :space-evenly false
-              :spacing "${6 * get_env("EWW_SCALE")}"
+              :spacing "${6 * eww-scale}"
               (box :valign "center" :class "date-pretty" "${task.date_pretty}")
               (box
                 :space-evenly false
-                :spacing "${6 * get_env("EWW_SCALE")}"
+                :spacing "${6 * eww-scale}"
                 :valign "center"
                 :visible "${task.time_start != "null"}"
                 (box :valign "center" :halign "center" :class "separator")

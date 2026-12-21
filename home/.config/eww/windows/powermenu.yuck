@@ -63,7 +63,7 @@
             (box :halign "center"
               :orientation "vertical"
               :space-evenly false
-              :spacing "${6 * get_env("EWW_SCALE")}"
+              :spacing "${6 * eww-scale}"
               (box :halign "start" "“bnuuy is life”")
               (box :class "author" :halign "end" "Karl Marx")))
           (box :class "palette"
@@ -115,7 +115,7 @@
             (overlay
               ; We need a constant height here because the overlay children have
               ; different heights
-              :height "${114 * get_env("EWW_SCALE")}"
+              :height "${114 * eww-scale}"
               (box :class "button-container ${powermenu-visible ? "revealed" : ""}"
                    :visible "${!screen-locked}"
                    :orientation "vertical"

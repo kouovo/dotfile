@@ -117,15 +117,9 @@
     }
   }
 
-  .status-box.pomo {
-    &.off,
-    &.paused {
+  .status-box.ctx {
+    &.off {
       opacity: 0.5;
-    }
-
-    &.done,
-    &.ask {
-      color: $x2;
     }
   }
 

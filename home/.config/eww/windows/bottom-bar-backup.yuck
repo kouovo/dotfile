@@ -21,7 +21,7 @@
         :halign "start"
         :hexpand true
         :space-evenly true
-        :width "${200 * get_env("EWW_SCALE")}"
+        :width "${200 * eww-scale}"
         (eventbox
           :halign "baseline"
           :class "button glance"
@@ -69,10 +69,10 @@
               (overlay
                 (circular-progress
                   :class "backdrop"
-                  :thickness "${5 * get_env("EWW_SCALE")}"
+                  :thickness "${5 * eww-scale}"
                   :value 100)
                 (circular-progress
-                  :thickness "${5 * get_env("EWW_SCALE")}"
+                  :thickness "${5 * eww-scale}"
                   :value "${volume}"
                   :start-at 75
                   :clockwise false)
@@ -99,7 +99,7 @@
               :vexpand false
               :orientation "vertical"
               :space-evenly false
-              :spacing "${1 * get_env("EWW_SCALE")}"
+              :spacing "${1 * eww-scale}"
               "${dock-item.symbol}"
               (box
                 :halign "center"
@@ -120,7 +120,7 @@
         :halign "end"
         :hexpand true
         :space-evenly true
-        :width "${200 * get_env("EWW_SCALE")}"
+        :width "${200 * eww-scale}"
       (eventbox
         :halign "baseline"
         :class "button network"

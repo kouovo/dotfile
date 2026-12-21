@@ -19,7 +19,7 @@
       :halign "fill"
       :valign "fill"
       :class "networks"
-      :width "${300 * get_env("EWW_SCALE")}"
+      :width "${300 * eww-scale}"
       (box
         :orientation "vertical"
         :space-evenly false
@@ -37,11 +37,11 @@
             (box :hexpand false :class "symbol" "")
             (box :hexpand false :class "text" "${round(EWW_NET.wlan0.NET_UP / 1000000, 2)}MB/s")))
         (box :class "toolbar"
-             :height "${66 * get_env("EWW_SCALE")}"
+             :height "${66 * eww-scale}"
              :hexpand true
              :halign "center"
              :space-evenly false
-             :spacing "${6 * get_env("EWW_SCALE")}"
+             :spacing "${6 * eww-scale}"
           (network-toolbar-button :extra-class "vpn ${vpn-status} ${networks-vpn-loading ? "loading" : ""}"
                                   :onclick "${eww-scripts}/rofi-vpn.sh &"
                                   :symbol ""
@@ -121,7 +121,7 @@
                 :onclick "${eww-scripts}/networks.sh forget ${network.name} &"
                 :cursor "hand2"
                 (box :class "symbol" ""))
-              (box :style "padding-right: ${11 * get_env("EWW_SCALE")}px" :visible "${network.selected}")
+              (box :style "padding-right: ${11 * eww-scale}px" :visible "${network.selected}")
               (eventbox
                 :hexpand true
                 :halign "end"
@@ -131,7 +131,7 @@
                 :onclick "${eww-scripts}/networks.sh disconnect ${network.name} &"
                 :cursor "hand2"
                 (box :class "symbol" ""))
-              (box :style "padding-right: ${11 * get_env("EWW_SCALE")}" :visible "${!(network.selected)}")
+              (box :style "padding-right: ${11 * eww-scale}" :visible "${!(network.selected)}")
               (eventbox
                 :hexpand true
                 :halign "end"
@@ -142,7 +142,7 @@
                 :cursor "hand2"
                 (box :class "symbol" ""))
               )
-            (box :style "padding-right: ${13 * get_env("EWW_SCALE")}px")))))))
+            (box :style "padding-right: ${13 * eww-scale}px")))))))
 
 (defvar networks-vpn-loading false)
 (defvar networks-scan-loading false)

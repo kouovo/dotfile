@@ -63,8 +63,8 @@
       (systray
         :class "system-tray-icons"
         :orientation "h"
-        :icon-size "${10 * get_env("EWW_SCALE")}"
-        :spacing "${6 * get_env("EWW_SCALE")}"
+        :icon-size "${10 * eww-scale}"
+        :spacing "${6 * eww-scale}"
         :prepend-new false))
     (for tray-item in tray-items
       (eventbox
@@ -109,7 +109,7 @@
         :halign "start"
         :hexpand false
         :space-evenly false
-        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        :spacing "${round(1 * eww-scale, 0)}"
         (eventbox
           :halign "baseline"
           :class "button logout x2"
@@ -128,10 +128,40 @@
           :onrightclick "swaymsg '[app_id=\"org.pulseaudio.pavucontrol$\"] focus' || pavucontrol &"
           (volume-status))
         (sep)
-        (truncated-status-box
-          :class "now-playing x4"
-          :limit 42
-          :text "${media-json.artist} - ${media-json.title}")
+        ; ctx: external working memory. The bar shows the title (truncated),
+        ; total time and the time since the last switch in parentheses; hover
+        ; for the full details.
+        (eventbox
+          :halign "baseline"
+          :class "button ctx x14 ${ctx-json.state}"
+          :cursor "hand2"
+          :tooltip "${ctx-json.state == "active" ? ctx-json.title + (ctx-json.context != "" ? " · " + ctx-json.context : "") + " · spent " + ctx-json.spent + " (session " + ctx-json.elapsed + ") · inbox " + ctx-json.inbox : "no active thread · inbox " + ctx-json.inbox}"
+          :onclick "~/.local/bin/ctx-notes &"
+          :onrightclick "~/.local/bin/ctx-pick &"
+          (box
+            :class "status-box ctx x14 ${ctx-json.state}"
+            :halign "center"
+            :valign "center"
+            :space-evenly false
+            :spacing "${round(3 * eww-scale, 0)}"
+            (label
+              :text "${ctx-json.state == "active" ? ctx-json.title : "--"}"
+              :limit-width 48
+              :show-truncated true
+              :halign "center"
+              :hexpand false)
+            (label
+              :visible {ctx-json.state == "active"}
+              :text "${ctx-json.spent} (${ctx-json.elapsed})"
+              :show-truncated false
+              :halign "center"
+              :hexpand false)
+            (label
+              :visible {ctx-json.inbox > 0}
+              :text "+${ctx-json.inbox}"
+              :show-truncated false
+              :halign "center"
+              :hexpand false)))
         (sep)
         (tray-status)
         )
@@ -141,10 +171,10 @@
         :halign "end"
         :hexpand true
         :space-evenly false
-        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        :spacing "${round(1 * eww-scale, 0)}"
         (truncated-status-box
           :class "title x7"
-          :limit 60
+          :limit 40
           :text "${current-window-json.title}")
         (sep)))
       ; Center: only the workspace dots, so they sit exactly at the screen center.
@@ -155,7 +185,7 @@
         :vexpand false
         :hexpand false
         :space-evenly false
-        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        :spacing "${round(1 * eww-scale, 0)}"
         ; Zero-width labels on both sides give the dots the same height as the text.
         (box :class "status-box strut" (label :text ""))
         (workspaces)
@@ -172,7 +202,7 @@
         :valign "end"
         :hexpand false
         :space-evenly false
-        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+        :spacing "${round(1 * eww-scale, 0)}"
         (sep)
         (eventbox
           :halign "baseline"
@@ -190,26 +220,8 @@
           (status-box
             :class "time x10"
             :text "${date-json.hour}:${date-json.min}")))
-      ; Pomodoro: hugs the clock, grows to the right.
-      (box
-        :class "pomo-wrapper"
-        :halign "start"
-        :hexpand true
-        :space-evenly false
-        :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
-        ; Hidden while pomo is not running; the wrapper stays to keep the layout.
-        (box :visible {pomo-json.state != "off"} (sep))
-        (eventbox
-          :visible {pomo-json.state != "off"}
-          :halign "baseline"
-          :class "button pomo x14 ${pomo-json.state}"
-          :cursor "hand2"
-          :onclick "~/.config/sway/scripts/pomo toggle &"
-          :onrightclick "~/.config/sway/scripts/pomo pause &"
-          (status-box
-            :class "pomo x14 ${pomo-json.state}"
-            :text "${pomo-json.text}"))
-        )
+      ; Spacer keeps the right buttons pinned to the screen edge.
+      (box :hexpand true)
       (overlay
         :halign "end"
         (box
@@ -217,7 +229,7 @@
           :halign "end"
           :hexpand false
           :space-evenly false
-          :spacing "${round(1 * get_env("EWW_SCALE"), 0)}"
+          :spacing "${round(1 * eww-scale, 0)}"
           (box :width 58)
           (status-box
             :class "metric cpu x11"

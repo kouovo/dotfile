@@ -39,7 +39,7 @@
               :onclick "${eww-scripts}/do-alarms-action alarm-quick &")
             ; Expandable buttons
             (box :class "button-row-expandable ${alarms-state =~ "select-time-*" ? "expanded" : ""}"
-                 :spacing "${6 * get_env("EWW_SCALE")}"
+                 :spacing "${6 * eww-scale}"
               (eventbox
                 :cursor "${alarms-state =~ "select-time-*" ? "hand2" : "default"}"
                 :onclick "${eww-scripts}/do-alarms-action cancel &"
@@ -72,7 +72,7 @@
                    :halign "center"
                    :space-evenly true
                    :orientation "vertical"
-                   :spacing "${4 * get_env("EWW_SCALE")}"
+                   :spacing "${4 * eww-scale}"
                 (alarms-button-time
                   :extra-class "${(arraylength(alarms-json) <= 1 || alarms-index == 0) ? "disabled" : ""}"
                   :onclick "${eww-scripts}/do-alarms-action previous"
@@ -91,7 +91,7 @@
                    :halign "center"
                    :space-evenly true
                    :orientation "vertical"
-                   :spacing "${6 * get_env("EWW_SCALE")}"
+                   :spacing "${6 * eww-scale}"
                 (alarms-button-time
                   :extra-class "add-or-remove"
                   :onclick "${eww-scripts}/alarm-set-minutes.sh plus 1"
@@ -114,7 +114,7 @@
                    :halign "center"
                    :space-evenly true
                    :orientation "vertical"
-                   :spacing "${6 * get_env("EWW_SCALE")}"
+                   :spacing "${6 * eww-scale}"
                 (alarms-button-time
                   :extra-class "add-or-remove"
                   :onclick "${eww-scripts}/alarm-set-minutes.sh minus 60"
@@ -138,7 +138,7 @@
               :space-evenly false
               :valign "center"
               :hexpand true
-              :spacing "${6 * get_env("EWW_SCALE")}"
+              :spacing "${6 * eww-scale}"
               (box
                 :class "label top"
                 :halign "center"
