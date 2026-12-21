@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# fy - 用 llm + DeepSeek 把英文单词/短语翻译成中文
+# fy - translate English words/phrases to Chinese via llm + Vercel AI Gateway
 #
-# 用法:
+# Usage:
 #   fy serendipity
 #   fy "break the ice"
 #   echo ephemeral | fy
 #   wl-paste | fy
 #
-# 环境变量:
-#   FY_MODEL  使用的模型 (默认 deepseek-chat)
+# Environment:
+#   FY_MODEL  model to use (default: vercel-deepseek)
 
 set -euo pipefail
 
-# 从 sway / rofi 等非登录 shell 调用时 PATH 里可能没有 ~/.local/bin
+# When invoked from sway / rofi and other non-login shells, PATH may lack ~/.local/bin
 [[ ":$PATH:" == *":$HOME/.local/bin:"* ]] || PATH="$HOME/.local/bin:$PATH"
 
-readonly MODEL="${FY_MODEL:-deepseek-chat}"
+readonly MODEL="${FY_MODEL:-vercel-deepseek}"
 
 readonly SYSTEM_PROMPT='你是一本简洁的英汉词典。用户会给出一个英文单词或短语，请用中文回答，严格按以下纯文本格式输出，不要使用 Markdown 符号，不要任何多余解释：
 
@@ -50,7 +50,7 @@ main() {
         exit 2
     fi
 
-    # 去掉首尾空白
+    # Trim leading and trailing whitespace
     input="$(printf '%s' "$input" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
     if [[ -z "$input" ]]; then
         usage

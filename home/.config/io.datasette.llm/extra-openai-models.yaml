@@ -1,0 +1,7 @@
+# Vercel AI Gateway exposes an OpenAI-compatible API. The API key is stored in
+# ~/.config/io.datasette.llm/keys.json under the "vercel" alias:
+#   llm keys set vercel
+- model_id: vercel-deepseek
+  model_name: deepseek/deepseek-v4.1-flash-1214
+  api_base: https://ai-gateway.vercel.sh/v1
+  api_key_name: vercel
