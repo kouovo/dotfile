@@ -35,7 +35,6 @@ for_window {
     [app_id="^huang.bluetui$"] floating enable, resize set 1550 800, move position center
     [app_id="^huang.scratchpad_input$"] floating enable, resize set 900 700, move position center
     [app_id="^huang.scratchpad_todo$"] floating enable, resize set width 30 ppt height 100 ppt, move position 70 ppt 0 ppt
-    [app_id="^huang.pomo$"] floating enable, resize set 900 800, move position center
     [app_id="^huang.fy$"] floating enable, resize set 1000 600, move position center
     [app_id="mpv" title=".* - mvi$"] floating enable, resize set 950 550, move position center
     [title="SwayKeys"] floating enable
@@ -303,7 +302,6 @@ for_window {
     [app_id="^huang.scratchpad$"] move scratchpad, move container to workspace current
     [app_id="^huang.scratchpad_input$"] move scratchpad, move container to workspace current
     [app_id="^huang.scratchpad_todo$"] move scratchpad, move container to workspace current
-    [app_id="^huang.pomo$"] move scratchpad, move container to workspace current
 }
 
 # >> Popup during fullscreen

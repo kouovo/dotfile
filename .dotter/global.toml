@@ -57,6 +57,7 @@ default_target_type = "symbolic"
 "home/.local/bin/tridactyl-editor" = "~/.local/bin/tridactyl-editor"
 "home/.local/bin/url-rifle" = "~/.local/bin/url-rifle"
 "home/.local/bin/fix-speaker-port" = "~/.local/bin/fix-speaker-port"
+"home/.local/bin/ctx-remind" = "~/.local/bin/ctx-remind"
 # darkman hooks; each script gets the mode ("dark"/"light") as $1
 "home/.local/share/darkman" = "~/.local/share/darkman"
 "home/.local/share/fcitx5" = "~/.local/share/fcitx5"

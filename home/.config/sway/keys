@@ -101,8 +101,9 @@ bindsym --to-code {
     # Toggle tabbed/stacked with the same key
     $mod+w layout toggle tabbed stacking, $post_split
 
-    # Pomodoro timer (floating, runs in tmux so it survives closing the window)
-    $mod+c exec $sway/pomo toggle
+    # External working memory (ctx): note search/add and thread picker
+    $mod+c exec env OBSIDIAN_VAULT=${OBSIDIAN_VAULT:-$HOME/dev/obsidian} ~/.local/bin/ctx-notes
+    $mod+x exec env OBSIDIAN_VAULT=${OBSIDIAN_VAULT:-$HOME/dev/obsidian} ~/.local/bin/ctx-pick
 
 
     # Make the current focus fullscreen
@@ -130,7 +131,7 @@ bindsym --to-code {
     # Flatten a redundant split level when focused container is only child
     $mod+Control+u split none
     # $mod+t exec "curl 127.0.0.1:60828/selection_translate"
-    # Translate clipboard in a floating window via llm + DeepSeek
+    # Translate clipboard in a floating window via llm + Vercel AI Gateway
     $mod+t exec $sway/translate-selection
     # $mod+shift+t exec "rm -f ~/.cache/com.pot-app.desktop/pot_screenshot_cut.png && grimshot save area ~/.cache/com.pot-app.desktop/pot_screenshot_cut.png && curl "127.0.0.1:60828/ocr_translate?screenshot=false"
 

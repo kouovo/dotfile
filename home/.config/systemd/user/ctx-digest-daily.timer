@@ -1,0 +1,10 @@
+[Unit]
+Description=Write the daily ctx digest at 23:00
+
+[Timer]
+OnCalendar=*-*-* 23:00:00
+AccuracySec=1m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

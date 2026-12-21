@@ -193,6 +193,20 @@ return {
 				toggle = {},
 			})
 
+			-- Open .learn/ctx files with their real filetype instead of snacks' bigfile mode.
+			-- snacks registers a `.*` pattern at priority 0; a higher priority wins and
+			-- detects the extension fallback without recursing into this pattern.
+			vim.filetype.add({
+				pattern = {
+					[".*/%.learn/ctx/.*"] = {
+						function(path)
+							return vim.filetype.match({ filename = vim.fs.basename(path) }) or "text"
+						end,
+						{ priority = 1 },
+					},
+				},
+			})
+
 			-- Top Pickers & Explorer
 			vim.keymap.set("n", "<leader><space>", function()
 				Snacks.picker.files()

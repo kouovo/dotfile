@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""ctx-report: ask pi to write a daily or weekly report from the ctx digest.
+
+Runs `ctx-digest day|week <date>` first so the digest exists, then runs pi
+headless with read-only tools in the vault so it can skim the session mirrors,
+and stores the report under <ctx data dir>/report/{daily,weekly}/<key>.md.
+
+Usage:
+    ctx-report day [YYYY-MM-DD]    that day (default: catch up the last 7 days)
+    ctx-report week [YYYY-MM-DD]   that week (default: catch up completed weeks)
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+DAY_PROMPT = """Write a Chinese daily report for {key} in markdown.
+
+Read {digest} first (ctx digest: thread time, notes, wraps, and the session
+table for the day), then read the session files listed under `path` only as
+needed. Focus on the user prompts and conclusions; do not copy transcripts.
+
+Use these ## sections:
+## 今天做了什么
+## 产出
+## 卡点
+## 明天
+
+Requirements: only state what the material supports; merge items by theme; one
+sentence each; do not paste the stats tables; output only the markdown body
+and do not write files."""
+
+WEEK_PROMPT = """Write a Chinese weekly report for {key} ({start} .. {end}) in markdown.
+
+Read {digest} first (ctx digest: thread time, notes, wraps, and the week's
+session table), then read the session files listed under `path` only as
+needed. Focus on the user prompts and conclusions; do not copy transcripts.
+
+Use these ## sections:
+## 本周主线
+## 主要产出
+## 卡点
+## 下周
+
+Requirements: only state what the material supports; merge items by theme; one
+sentence each; do not paste the stats tables; output only the markdown body
+and do not write files."""
+
+PI_ARGS = [
+    "--print",
+    "--provider",
+    "vercel-ai-gateway",
+    "--model",
+    "deepseek/deepseek-v4.1-flash-1214",
+    "--no-extensions",
+    "--no-mcp",
+    "--no-skills",
+    "--no-context-files",
+    "--no-session",
+    "--tools",
+    "read,grep,find,ls",
+    "--thinking",
+    "medium",
+]
+
+CATCH_UP_DAYS = 7
+DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) ")
+
+
+def resolve_dirs(env: dict[str, str]) -> tuple[Path, Path]:
+    vault = Path(env.get("OBSIDIAN_VAULT") or Path.home() / "dev" / "obsidian")
+    override = env.get("CTX_DIR", "")
+    data = Path(override) if override else vault / ".learn" / "ctx"
+    return vault, data
+
+
+def period_info(period: str, day: date) -> tuple[str, date, date | None]:
+    """Return (key, anchor day, last day of the period)."""
+    if period == "day":
+        return day.isoformat(), day, None
+    if period == "week":
+        iso = day.isocalendar()
+        key = f"{iso.year}-W{iso.week:02d}"
+        monday = day - timedelta(days=day.weekday())
+        return key, monday + timedelta(days=6), monday + timedelta(days=6)
+    raise ValueError(f"unknown period {period!r}")
+
+
+def report_path(data: Path, period: str, key: str) -> Path:
+    sub = "daily" if period == "day" else "weekly"
+    return data / "report" / sub / f"{key}.md"
+
+
+def digest_path(data: Path, period: str, key: str) -> Path:
+    sub = "daily" if period == "day" else "weekly"
+    return data / sub / f"{key}.md"
+
+
+def digest_ref(vault: Path, path: Path) -> str:
+    try:
+        return str(path.relative_to(vault))
+    except ValueError:
+        return str(path)
+
+
+def build_prompt(period: str, key: str, digest: str, start: date | None, end: date | None) -> str:
+    if period == "day":
+        return DAY_PROMPT.format(key=key, digest=digest)
+    return WEEK_PROMPT.format(key=key, digest=digest, start=start, end=end)
+
+
+def activity_dates(vault: Path, data: Path) -> set[str]:
+    """Dates that have any ctx event or pi session mirror."""
+    dates: set[str] = set()
+    try:
+        lines = (data / "events.jsonl").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        stamp = ev.get("time", "")
+        if isinstance(stamp, str) and len(stamp) >= 10:
+            dates.add(stamp[:10])
+    for path in (vault / "raw" / "sessions").glob("*/*/*.md"):
+        match = DATE_PREFIX_RE.match(path.name)
+        if match:
+            dates.add(match.group(1))
+    return dates
+
+
+def catch_up_days(today: date, vault: Path, data: Path, period: str) -> list[date]:
+    """Dates in the last CATCH_UP_DAYS days that have activity and no report.
+
+    Weekly targets are completed ISO weeks only: a week enters the list once
+    its Sunday has passed (or is today).
+    """
+    dates = activity_dates(vault, data)
+    targets: list[date] = []
+    oldest = today - timedelta(days=CATCH_UP_DAYS - 1)
+    if period == "day":
+        day = oldest
+        while day <= today:
+            key, anchor, _ = period_info(period, day)
+            if key in dates and not report_path(data, period, key).exists():
+                targets.append(anchor)
+            day += timedelta(days=1)
+        return targets
+    seen: set[str] = set()
+    day = oldest
+    while day <= today:
+        key, anchor, last = period_info(period, day)
+        if key not in seen and last is not None and last <= today:
+            seen.add(key)
+            monday = anchor - timedelta(days=6)
+            has_activity = any(
+                (monday + timedelta(days=i)).isoformat() in dates for i in range(7)
+            )
+            if has_activity and not report_path(data, period, key).exists():
+                targets.append(anchor)
+        day += timedelta(days=1)
+    return targets
+
+
+def strip_fence(text: str) -> str:
+    lines = text.strip().splitlines()
+    if len(lines) >= 2 and lines[0].startswith("```") and lines[-1].strip() == "```":
+        return "\n".join(lines[1:-1]).strip()
+    return text.strip()
+
+
+def run_pi(vault: Path, prompt: str) -> str:
+    cmd = ["pi", *PI_ARGS, prompt]
+    proc = subprocess.run(cmd, cwd=vault, capture_output=True, text=True)
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stderr)
+        raise RuntimeError(f"pi exited with status {proc.returncode}")
+    text = strip_fence(proc.stdout)
+    if not text:
+        raise RuntimeError("pi returned an empty report")
+    return text
+
+
+def write_report(path: Path, heading: str, body: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = body if body.startswith("# ") else f"# {heading}\n\n{body}"
+    path.write_text(text.rstrip() + "\n", encoding="utf-8")
+
+
+def generate(period: str, anchor: date, vault: Path, data: Path) -> None:
+    key, anchor, _ = period_info(period, anchor)
+    subprocess.run(["ctx-digest", period, anchor.isoformat()], check=True)
+    start = anchor - timedelta(days=6) if period == "week" else None
+    prompt = build_prompt(period, key, digest_ref(vault, digest_path(data, period, key)), start, anchor)
+    body = run_pi(vault, prompt)
+    if period == "day":
+        heading = f"{key} 日报"
+    else:
+        heading = f"{key} 周报（{start} .. {anchor}）"
+    path = report_path(data, period, key)
+    write_report(path, heading, body)
+    print(f"wrote {path}")
+
+
+def parse_day(text: str) -> date:
+    try:
+        return date.fromisoformat(text)
+    except ValueError as err:
+        raise ValueError(f"invalid date {text!r} (want YYYY-MM-DD)") from err
+
+
+def run(period: str, explicit: date | None, today: date, env: dict[str, str]) -> int:
+    vault, data = resolve_dirs(env)
+    targets = [explicit] if explicit is not None else catch_up_days(today, vault, data, period)
+    if not targets:
+        print("nothing to report")
+        return 0
+    for anchor in targets:
+        generate(period, anchor, vault, data)
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    period = argv[1] if len(argv) > 1 else "day"
+    if period not in ("day", "week"):
+        print("usage: ctx-report day|week [YYYY-MM-DD]", file=sys.stderr)
+        return 2
+    try:
+        explicit = parse_day(argv[2]) if len(argv) > 2 else None
+        return run(period, explicit, date.today(), dict(os.environ))
+    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as err:
+        print(f"ctx-report: {err}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,8 @@
+[Unit]
+Description=Write the weekly ctx digest
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+Environment=OBSIDIAN_VAULT=%h/dev/obsidian
+ExecStart=%h/.local/bin/ctx-digest week

@@ -1,0 +1,53 @@
+#!/bin/sh
+# ctx-digest: write the daily or weekly recap (ctx events + pi session mirrors).
+#
+#   ctx-digest day [YYYY-MM-DD]    that day's recap   -> daily/YYYY-MM-DD.md digest block
+#   ctx-digest week [YYYY-MM-DD]   that week's recap  -> weekly/YYYY-Www.md
+#
+# The date defaults to today and picks any day inside the ISO week for `week`.
+set -u
+
+period="${1:-day}"
+today="${2:-}"
+case "$period" in
+day)
+	days=1
+	flag=--day
+	;;
+week)
+	days=7
+	flag=--week
+	;;
+*)
+	echo "usage: ctx-digest day|week [YYYY-MM-DD]" >&2
+	exit 2
+	;;
+esac
+
+vault="${OBSIDIAN_VAULT:-$HOME/dev/obsidian}"
+sessions=""
+sessions_script="$vault/raw/.tools/week_sessions.py"
+if [ -f "$sessions_script" ]; then
+	sessions=$(mktemp) || exit 1
+	set -- --days "$days"
+	if [ -n "$today" ]; then
+		set -- "$@" --today "$today"
+	fi
+	if ! python3 "$sessions_script" "$@" >"$sessions"; then
+		echo "ctx-digest: week_sessions.py failed; continuing without sessions" >&2
+		rm -f "$sessions"
+		sessions=""
+	fi
+fi
+
+set -- "$flag" --write
+if [ -n "$today" ]; then
+	set -- "$@" --date "$today"
+fi
+if [ -n "$sessions" ]; then
+	ctx digest "$@" --sessions "$sessions"
+	status=$?
+	rm -f "$sessions"
+	exit "$status"
+fi
+exec ctx digest "$@"

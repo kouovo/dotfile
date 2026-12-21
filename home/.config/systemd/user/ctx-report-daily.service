@@ -1,0 +1,8 @@
+[Unit]
+Description=Ask pi to write the daily report
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:%h/.bun/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+Environment=OBSIDIAN_VAULT=%h/dev/obsidian
+ExecStart=%h/.local/bin/ctx-report day

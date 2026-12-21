@@ -1,0 +1,10 @@
+[Unit]
+Description=Write the weekly ctx digest on Sunday 23:30
+
+[Timer]
+OnCalendar=Sun *-*-* 23:30:00
+AccuracySec=1m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

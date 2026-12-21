@@ -1,0 +1,10 @@
+[Unit]
+Description=Ask pi to write the weekly report on Sunday 23:35
+
+[Timer]
+OnCalendar=Sun *-*-* 23:35:00
+AccuracySec=1m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

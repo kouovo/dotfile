@@ -1,0 +1,10 @@
+[Unit]
+Description=Ask pi to write the daily report at 23:05
+
+[Timer]
+OnCalendar=*-*-* 23:05:00
+AccuracySec=1m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
