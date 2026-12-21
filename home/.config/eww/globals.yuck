@@ -35,11 +35,8 @@
   :initial '{ "status": "paused", "position": "", "length": "", "artist": "N/A", "title": "N/A", "progress": "0", "art": "" }'
   `"$HOME/.config/eww/scripts/daemons/media.sh"`)
 
-; Current darkman mode ("dark"/"light"). Every window's root widget gets the
-; class "theme-${theme}" so colors switch at runtime (see eww.scss).
-(deflisten theme
-  :initial "dark"
-  `"$HOME/.config/eww/scripts/theme-watch"`)
+; Current darkman mode ("dark"/"light") comes from the generated colors.yuck;
+; every window's root widget carries class "theme-${theme}" (see eww.scss).
 
 ; Use the same interface-aware throughput monitor as the i3 Eww config.
 (defpoll net-text

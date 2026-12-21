@@ -1,8 +1,0 @@
-#!/bin/sh
-# Print the darkman mode ("dark"/"light") now and on every change.
-# Feeds (deflisten theme ...) in globals.yuck. Restarts `darkman watch` if
-# darkman is not up yet or restarts.
-while :; do
-    darkman watch 2>/dev/null
-    sleep 2
-done

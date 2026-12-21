@@ -19,6 +19,42 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
 	end,
 })
 
+-- darkman's desktop.sh pokes running nvim instances with SIGUSR1 after a
+-- system theme switch: the terminal's DEC 2031 notification can be missed
+-- (e.g. after suspend/resume). Setting 'background' reloads koda.
+local function read_darkmode()
+	local path = vim.fs.joinpath(vim.env.HOME or "", ".config", ".darkmode")
+	local ok, lines = pcall(vim.fn.readfile, path)
+	if not ok then
+		return nil
+	end
+	local mode = vim.trim(lines[1] or "")
+	if mode == "true" then
+		return "dark"
+	elseif mode == "false" then
+		return "light"
+	end
+	return nil
+end
+
+vim.api.nvim_create_autocmd("Signal", {
+	group = augroup("darkmode_signal"),
+	pattern = "SIGUSR1",
+	callback = function()
+		-- Setting 'background' directly inside an autocmd does not emit
+		-- ColorScheme, so plugins that only rebuild their highlight groups on
+		-- ColorScheme (e.g. Neogit) lose their colors after koda's `hi clear`.
+		-- Defer to the main loop so the ColorScheme autocmds run normally.
+		vim.schedule(function()
+			local background = read_darkmode()
+			if background and vim.o.background ~= background then
+				vim.o.background = background
+			end
+		end)
+	end,
+	desc = "Reload colorscheme after darkman theme switch",
+})
+
 -- Borderless floats (nano-emacs style): tell popups apart from the buffer by a
 -- slightly shifted background instead of a border. Works for light and dark.
 local function borderless_floats()

@@ -21,4 +21,8 @@ else
   echo "false" >~/.config/.darkmode
 fi
 
+# Poke running nvim instances: their Signal autocmd reloads the colorscheme
+# from ~/.config/.darkmode (same fallback as the Linux darkman hook).
+pkill -USR1 -x nvim 2>/dev/null || true
+
 python3 "$SCRIPT_DIR/color_mode.py"
