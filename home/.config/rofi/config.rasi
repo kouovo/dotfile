@@ -12,6 +12,8 @@ configuration {
     scroll-method: 1;
     window-format: "{t:50} ·· {c}";
     click-to-exit: true;
+    /* Keep the layer below fcitx5 candidate windows; overlay hides IME popups. */
+    wayland-layer: "top";
     matching: "fuzzy";
     sort: true;
     sorting-method: "levenshtein";
