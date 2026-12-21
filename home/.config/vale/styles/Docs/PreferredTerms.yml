@@ -1,0 +1,10 @@
+extends: substitution
+message: "Use '%s' instead of '%s'."
+ignorecase: false
+level: warning
+action:
+  name: replace
+swap:
+  Nodejs: Node.js
+  VSCode: VS Code
+  Vscode: VS Code

@@ -108,6 +108,20 @@ if [ ! -f "$HOME/.config/env/secrets.env" ]; then
         echo "!! op not installed; run scripts/secrets.sh pull after installing 1Password CLI" >&2
     fi
 fi
+
+# Prose linting: global Vale config in ~/.config/vale. macOS reads the user
+# config from ~/Library/Application Support/vale, so mirror the two entries.
+if command -v vale >/dev/null 2>&1; then
+{{#if dotter.macos}}
+    mkdir -p "$HOME/Library/Application Support/vale"
+    for entry in .vale.ini styles; do
+        target="$HOME/Library/Application Support/vale/$entry"
+        [ -e "$target" ] || ln -s "$HOME/.config/vale/$entry" "$target"
+    done
+{{/if}}
+    vale sync --if-needed --config "$HOME/.config/vale/.vale.ini" \
+        || echo "!! vale sync failed; run it manually later" >&2
+fi
 {{#if dotter.linux}}
 # Export the same env to the graphical session (systemd environment.d)
 mkdir -p "$HOME/.config/environment.d"

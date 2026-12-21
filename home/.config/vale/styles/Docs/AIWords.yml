@@ -1,0 +1,27 @@
+extends: existence
+message: "Avoid filler word '%s'; say it plainly."
+ignorecase: true
+level: suggestion
+tokens:
+  - \barguably\b
+  - \bcrucial\b
+  - \bcutting[- ]edge\b
+  - \bdelve\b
+  - \bembark\b
+  - \bever[- ]evolving\b
+  - \bfoster\b
+  - \bgame[- ]changer\b
+  - \bholistic\b
+  - \bintricate\b
+  - \bit is important to note\b
+  - \bit's worth noting\b
+  - \bleverage\b
+  - \bmeticulous(?:ly)?\b
+  - \bnoteworthy\b
+  - \bparadigm\b
+  - \bpivotal\b
+  - \brealm\b
+  - \brobust(?:ly)?\b
+  - \bseamless(?:ly)?\b
+  - \btapestry\b
+  - \bin today's\b

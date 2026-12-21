@@ -63,6 +63,7 @@ github-cli
 docker
 lazygit
 gitleaks
+vale
 lazydocker
 flatpak
 # Input method / fonts

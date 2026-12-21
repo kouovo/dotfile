@@ -34,6 +34,8 @@ brew "lazydocker"
 brew "lazygit"
 # Scan git commits for secrets (dotfiles pre-commit hook)
 brew "gitleaks"
+# Prose linter for English documentation
+brew "vale"
 # Powerful, lightweight programming language
 brew "lua"
 # Interpreted, interactive, object-oriented programming language
