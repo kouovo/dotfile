@@ -17,6 +17,12 @@ day)
 week)
 	days=7
 	flag=--week
+	# Default to the last completed ISO week (the most recent Sunday) so a
+	# Monday catch-up run never writes an empty new week.
+	if [ -z "$today" ]; then
+		dow=$(date +%u)
+		today=$(date -d "-$((dow % 7)) day" +%F)
+	fi
 	;;
 *)
 	echo "usage: ctx-digest day|week [YYYY-MM-DD]" >&2
