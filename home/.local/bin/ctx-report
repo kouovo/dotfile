@@ -31,6 +31,14 @@ Use these ## sections:
 ## 产出
 ## 卡点
 ## 明天
+## 值得补卡的结论
+
+For 值得补卡的结论: skim the day's sessions for at most 5 reusable
+conclusions worth adding to the wiki as zettel cards — a mechanism, a design
+decision and its reason, a pitfall, or a reusable command/config. One bullet
+each: a one-sentence conclusion readable on its own + a short basis + the
+session path from the digest table. Skip task progress and one-off lookups;
+write 无 when nothing qualifies. Do not check existing cards.
 
 Requirements: only state what the material supports; merge items by theme; one
 sentence each; do not paste the stats tables; output only the markdown body
