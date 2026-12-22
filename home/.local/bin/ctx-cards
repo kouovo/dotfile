@@ -259,6 +259,11 @@ def main(argv: list[str]) -> int:
     data.mkdir(parents=True, exist_ok=True)
     sid = ""
     try:
+        if not session_file.exists():
+            # pi only writes the jsonl on the first persisted entry, so a
+            # session opened and quit without activity has no file at all.
+            log(data, session_file.stem.split("_")[-1], "skip empty session (no session file)")
+            return 0
         records = exporter.load_records(session_file)
         sid = str(exporter.session_header(records).get("id") or "")
         if not sid:
