@@ -70,6 +70,7 @@ PI_ARGS = [
 ]
 
 CATCH_UP_DAYS = 7
+PI_TIMEOUT_SECONDS = 180
 DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) ")
 
 
@@ -179,7 +180,10 @@ def strip_fence(text: str) -> str:
 
 def run_pi(vault: Path, prompt: str) -> str:
     cmd = ["pi", *PI_ARGS, prompt]
-    proc = subprocess.run(cmd, cwd=vault, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(cmd, cwd=vault, capture_output=True, text=True, timeout=PI_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired as err:
+        raise RuntimeError(f"pi timed out after {PI_TIMEOUT_SECONDS}s") from err
     if proc.returncode != 0:
         sys.stderr.write(proc.stderr)
         raise RuntimeError(f"pi exited with status {proc.returncode}")
@@ -192,7 +196,9 @@ def run_pi(vault: Path, prompt: str) -> str:
 def write_report(path: Path, heading: str, body: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = body if body.startswith("# ") else f"# {heading}\n\n{body}"
-    path.write_text(text.rstrip() + "\n", encoding="utf-8")
+    temp = path.with_name(f".{path.name}.tmp-{os.getpid()}")
+    temp.write_text(text.rstrip() + "\n", encoding="utf-8")
+    os.replace(temp, path)
 
 
 def generate(period: str, anchor: date, vault: Path, data: Path) -> None:

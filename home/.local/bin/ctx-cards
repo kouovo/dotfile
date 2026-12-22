@@ -24,6 +24,8 @@ from pathlib import Path
 
 MIN_SESSION_CHARS = 1000
 MAX_CANDIDATES = 5
+PI_TIMEOUT_SECONDS = 180
+PI_ATTEMPTS = 2
 LIST_HEADER = (
     "# 卡片候选\n\n"
     "> session 结束时自动抽取，收进 zettel 或不要的行直接删。\n\n"
@@ -108,7 +110,16 @@ def parse_candidates(output: str) -> list[tuple[str, str]]:
 
 
 def run_pi(vault: Path, prompt: str) -> str:
-    proc = subprocess.run(["pi", *PI_ARGS, prompt], cwd=vault, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(
+            ["pi", *PI_ARGS, prompt],
+            cwd=vault,
+            capture_output=True,
+            text=True,
+            timeout=PI_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as err:
+        raise RuntimeError(f"pi timed out after {PI_TIMEOUT_SECONDS}s") from err
     if proc.returncode != 0:
         raise RuntimeError(f"pi exited with status {proc.returncode}: {proc.stderr.strip()}")
     text = proc.stdout.strip()
@@ -116,6 +127,16 @@ def run_pi(vault: Path, prompt: str) -> str:
         lines = text.splitlines()
         text = "\n".join(lines[1:-1]) if len(lines) >= 2 else ""
     return text.strip()
+
+
+def run_pi_with_retry(vault: Path, prompt: str) -> str:
+    last: RuntimeError | None = None
+    for _ in range(PI_ATTEMPTS):
+        try:
+            return run_pi(vault, prompt)
+        except RuntimeError as err:
+            last = err
+    raise last if last is not None else RuntimeError("pi failed")
 
 
 def mirror_link(vault: Path, stem: str, fallback: str) -> str:
@@ -130,16 +151,49 @@ def format_line(day: str, title: str, basis: str, link: str) -> str:
     return f"- [ ] {day} · {title}{tail} | 会话: {link}"
 
 
-def append_candidates(data: Path, sid: str, lines: list[str]) -> None:
-    list_path = data / "card-candidates.md"
-    list_path.parent.mkdir(parents=True, exist_ok=True)
-    if not list_path.exists():
-        list_path.write_text(LIST_HEADER, encoding="utf-8")
-    block = "\n".join(lines) + "\n"
-    with list_path.open("a", encoding="utf-8") as fh:
-        fh.write(block)
-    with (data / "card-candidates.state").open("a", encoding="utf-8") as fh:
-        fh.write(sid + "\n")
+def with_lock(data: Path, fn):
+    with (data / ".card-candidates.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return fn()
+
+
+def record_done(data: Path, sid: str) -> None:
+    def append() -> None:
+        if sid not in processed_ids(data):
+            with (data / "card-candidates.state").open("a", encoding="utf-8") as fh:
+                fh.write(sid + "\n")
+
+    with_lock(data, append)
+
+
+def append_candidates(data: Path, sid: str, lines: list[str]) -> bool:
+    """Append candidate lines once per session; safe to rerun after a crash."""
+
+    def append() -> bool:
+        if already_done(data, sid):
+            return False
+        list_path = data / "card-candidates.md"
+        list_path.parent.mkdir(parents=True, exist_ok=True)
+        if not list_path.exists():
+            list_path.write_text(LIST_HEADER, encoding="utf-8")
+        block = "\n".join(lines) + "\n"
+        with list_path.open("a", encoding="utf-8") as fh:
+            fh.write(block)
+        with (data / "card-candidates.state").open("a", encoding="utf-8") as fh:
+            fh.write(sid + "\n")
+        return True
+
+    return with_lock(data, append)
+
+
+def already_done(data: Path, sid: str) -> bool:
+    if sid in processed_ids(data):
+        return True
+    try:
+        text = (data / "card-candidates.md").read_text(encoding="utf-8")
+    except OSError:
+        return False
+    return f"({sid[:8]}).md" in text
 
 
 def log(data: Path, sid: str, message: str) -> None:
@@ -168,8 +222,7 @@ def extract(records: list[dict], sid: str, session_file: Path, cwd: str, vault: 
     stem, _month, markdown = exporter.render_session(records, source_rel)
     if len(markdown) < MIN_SESSION_CHARS or user_message_count(records) == 0:
         log(data, sid, f"skip too little content ({len(markdown)} chars)")
-        with (data / "card-candidates.state").open("a", encoding="utf-8") as fh:
-            fh.write(sid + "\n")
+        record_done(data, sid)
         return
     with tempfile.NamedTemporaryFile(
         "w", suffix=".md", dir=str(data), delete=False, encoding="utf-8"
@@ -178,20 +231,21 @@ def extract(records: list[dict], sid: str, session_file: Path, cwd: str, vault: 
         transcript = Path(tmp.name)
     try:
         prompt = PROMPT.format(transcript=transcript, max_candidates=MAX_CANDIDATES)
-        output = run_pi(vault, prompt)
+        output = run_pi_with_retry(vault, prompt)
     finally:
         transcript.unlink(missing_ok=True)
     candidates = parse_candidates(output)
     if not candidates:
         log(data, sid, f"no candidates (pi output: {output[:120]!r})")
-        with (data / "card-candidates.state").open("a", encoding="utf-8") as fh:
-            fh.write(sid + "\n")
+        record_done(data, sid)
         return
     day = stem[:10]
     link = mirror_link(vault, stem, source_rel)
     lines = [format_line(day, title, basis, link) for title, basis in candidates]
-    append_candidates(data, sid, lines)
-    log(data, sid, f"wrote {len(lines)} candidates")
+    if append_candidates(data, sid, lines):
+        log(data, sid, f"wrote {len(lines)} candidates")
+    else:
+        log(data, sid, "skip duplicate append (already in list)")
 
 
 def main(argv: list[str]) -> int:
@@ -203,24 +257,22 @@ def main(argv: list[str]) -> int:
     vault, data = resolve_dirs(dict(os.environ))
     exporter = load_exporter(vault)
     data.mkdir(parents=True, exist_ok=True)
-    with (data / ".card-candidates.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        sid = ""
-        try:
-            records = exporter.load_records(session_file)
-            sid = str(exporter.session_header(records).get("id") or "")
-            if not sid:
-                log(data, "unknown", f"skip no session id: {session_file}")
-                return 0
-            if sid in processed_ids(data):
-                print(f"ctx-cards: session {sid[:8]} already processed")
-                return 0
-            extract(records, sid, session_file, cwd, vault, data, exporter)
+    sid = ""
+    try:
+        records = exporter.load_records(session_file)
+        sid = str(exporter.session_header(records).get("id") or "")
+        if not sid:
+            log(data, "unknown", f"skip no session id: {session_file}")
             return 0
-        except (OSError, RuntimeError, ValueError) as err:
-            log(data, sid or "unknown", f"error: {err}")
-            print(f"ctx-cards: {err}", file=sys.stderr)
-            return 1
+        if already_done(data, sid):
+            print(f"ctx-cards: session {sid[:8]} already processed")
+            return 0
+        extract(records, sid, session_file, cwd, vault, data, exporter)
+        return 0
+    except (OSError, RuntimeError, ValueError) as err:
+        log(data, sid or "unknown", f"error: {err}")
+        print(f"ctx-cards: {err}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

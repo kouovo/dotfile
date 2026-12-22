@@ -2,6 +2,7 @@
 Description=Write the weekly ctx digest
 
 [Service]
+TimeoutStartSec=300
 Type=oneshot
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 Environment=OBSIDIAN_VAULT=%h/dev/obsidian
