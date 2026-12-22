@@ -147,6 +147,9 @@ bindsym --to-code {
     # The tmux terminal: focus it, or open it if it isn't running
     $mod+g exec $term_tmux
     $mod+p exec $sway/window-do app_id ^huang.btop$ $term --class=huang.btop --title=Monitor -e btop
+    # pi coding agent as a single floating popup: toggle show/hide with the same key
+    # -o overrides kitty config only for this instance (inner padding)
+    $mod+m exec $sway/scratchpad-toggle "[app_id=^huang.pi$]" "$term --class=huang.pi --title=pi -o window_padding_width=20 -e pi"
     # $mod+o exec $sway/window-do app_id ^org$ org
     $mod+o exec $sway/window-do app_id obsidian $sway/obsidian-open
 

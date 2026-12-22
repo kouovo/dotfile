@@ -34,6 +34,7 @@ for_window {
     [app_id="^wiki$"] floating enable, resize set 1700 800, move position center
     [app_id="^huang.bluetui$"] floating enable, resize set 1550 800, move position center
     [app_id="^huang.scratchpad_input$"] floating enable, resize set 900 700, move position center
+    [app_id="^huang.pi$"] floating enable, resize set 1500 900, move position center
     [app_id="^huang.scratchpad_todo$"] floating enable, resize set width 30 ppt height 100 ppt, move position 70 ppt 0 ppt
     [app_id="^huang.fy$"] floating enable, resize set 1000 600, move position center
     [app_id="mpv" title=".* - mvi$"] floating enable, resize set 950 550, move position center
