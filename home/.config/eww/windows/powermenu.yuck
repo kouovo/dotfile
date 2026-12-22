@@ -13,7 +13,7 @@
               ; While this does not fix the issue on its own (eww bug?), it
               ; allows us to set a bigger height (e.g. 200%) to achieve this
               ; without deforming the widget.
-              :height "200%"
+              :height "100%"
               :anchor "left center")
   :stacking "overlay"
   :exclusive false
