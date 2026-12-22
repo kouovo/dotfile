@@ -30,11 +30,15 @@ user_pref("browser.startup.page", 3); // Restore previous session on startup
 user_pref("browser.urlbar.trimURLs", false);
 user_pref("browser.urlbar.trimHttps", false);
 
-// Keep cookies / site storage on shutdown (stay logged in), still clear cache
-// LibreWolf defaults to sanitizeOnShutdown=true, which wipes all logins
+// Don't clear anything on shutdown (stay logged in, keep history/cache/formdata)
+// LibreWolf defaults to sanitizeOnShutdown=true; user_pref here overrides it on every start.
 // Note: managed by user.js; changes in the settings page are reset on restart
+user_pref("privacy.sanitize.sanitizeOnShutdown", false);
 user_pref("privacy.clearOnShutdown_v2.cookiesAndStorage", false);
-user_pref("privacy.clearOnShutdown_v2.cache", true);
+
+// Session restore also drops session cookies (no expiry) unless session data is saved.
+// LibreWolf defaults browser.sessionstore.privacy_level to 2, which skips cookies.
+user_pref("browser.sessionstore.privacy_level", 0);
 
 // Don't show the top sites dropdown when focusing an empty urlbar
 user_pref("browser.urlbar.suggest.topsites", false);
