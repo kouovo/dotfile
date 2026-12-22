@@ -45,7 +45,7 @@ PI_ARGS = [
     "--tools",
     "read",
     "--thinking",
-    "low",
+    "max",
 ]
 
 PROMPT = """\
