@@ -13,6 +13,22 @@ box.mode-indicator {
   font-size: dpi(20pt);
   font-weight: bold;
   padding: dpi(20px);
+  .symbol {
+    font-family: icomoon;
+    font-size: dpi(28pt);
+    // Manually fix icon alignment
+    margin-top: dpi(2px);
+    transition: color 0.3s;
+    animation: rainbow-fg-#{$theme} 12s infinite;
+
+    // Equalize the optically larger glyphs so every mode looks the same size.
+    &.mode-move {
+      font-size: dpi(26pt);
+    }
+    &.mode-brightness {
+      font-size: dpi(24pt);
+    }
+  }
   .text {
     transition: color 0.3s;
     animation: rainbow-fg-#{$theme} 12s infinite;

@@ -22,10 +22,11 @@
         :valign "center"
         :space-evenly false
         :class "mode-indicator"
-        (box :class "hashtag" "#")
-        (box :class "text" "${mode-current}"))
+        (box :class "symbol mode-${mode-current}" :visible "${mode-current-icon != ""}" "${mode-current-icon}")
+        (box :class "text" :visible "${mode-current-icon == ""}" "#${mode-current}"))
       )
     ))
 
 (defvar mode-current "")
+(defvar mode-current-icon "")
 (defvar mode-indicator-visible false)
