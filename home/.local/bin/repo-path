@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""repo-path: find the local clone of a GitHub repository by its origin remote.
+
+  repo-path https://github.com/kouovo/chat-go   any URL inside the repo works
+  repo-path kouovo/chat-go
+  repo-path chat-go
+  repo-path --all NAME      print every clone, never prompt (for scripts)
+  repo-path --list          print "host/owner/repo<TAB>path" for every clone
+
+Clones are searched live, up to MAX_DEPTH levels below $REPO_ROOT (default
+~/dev). With several clones, fzf asks which one when run from a terminal;
+otherwise all are printed. Exit code: 0 found, 1 not found or cancelled,
+2 bad usage.
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+MAX_DEPTH = 4
+SKIP_DIRS = {"node_modules", "vendor", "target"}
+REMOTE = re.compile(r"^(?:https?://|ssh://)?(?:[^@/]+@)?([\w.-]+\.\w+)(?::\d+/|[:/])([^/]+)/([^/?#]+)")
+
+
+def repo_key(url: str) -> str | None:
+    """Normalize an ssh or https URL to lowercase "host/owner/repo"."""
+    match = REMOTE.match(url.strip())
+    if match is None:
+        return None
+    host, owner, repo = match.groups()
+    return f"{host}/{owner}/{repo.removesuffix('.git')}".lower()
+
+
+def matches(key: str, query: str) -> bool:
+    wanted = repo_key(query)
+    if wanted is not None:
+        return key == wanted
+    return key.endswith("/" + query.strip("/").lower())
+
+
+def find_clones(root: Path) -> list[Path]:
+    clones = []
+    for current, dirs, files in os.walk(root):
+        path = Path(current)
+        if ".git" in dirs or ".git" in files:
+            clones.append(path)
+            dirs.clear()
+        elif len(path.relative_to(root).parts) >= MAX_DEPTH:
+            dirs.clear()
+        else:
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
+    return sorted(clones)
+
+
+def origin_key(clone: Path) -> str | None:
+    result = subprocess.run(
+        ["git", "-C", str(clone), "remote", "get-url", "origin"],
+        capture_output=True, text=True, check=False,
+    )
+    return repo_key(result.stdout) if result.returncode == 0 else None
+
+
+def scan(root: Path) -> list[tuple[str, Path]]:
+    clones = find_clones(root)
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        keys = pool.map(origin_key, clones)
+    return [(key, clone) for key, clone in zip(keys, clones) if key is not None]
+
+
+def choose(paths: list[Path]) -> list[Path]:
+    """Ask with fzf; an empty list means the user cancelled."""
+    result = subprocess.run(
+        ["fzf", "--height=40%", "--reverse", "--prompt=clone> "],
+        input="\n".join(map(str, paths)), stdout=subprocess.PIPE, text=True, check=False,
+    )
+    return [Path(result.stdout.strip())] if result.returncode == 0 else []
+
+
+def clone_hint(query: str) -> str:
+    key = repo_key(query) or (f"github.com/{query}" if query.count("/") == 1 else None)
+    if key is None:
+        return "pass owner/name or the full URL to get a clone command"
+    host, path = key.split("/", 1)
+    return f"git clone git@{host}:{path}.git"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("repo", nargs="?")
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--list", action="store_true")
+    args = parser.parse_args()
+    if args.list == (args.repo is not None):
+        parser.error("pass either a repository or --list")
+
+    root = Path(os.environ.get("REPO_ROOT", "~/dev")).expanduser()
+    if not root.is_dir():
+        print(f"repo-path: {root} does not exist; set REPO_ROOT", file=sys.stderr)
+        return 2
+    clones = scan(root)
+    if args.list:
+        for key, path in clones:
+            print(f"{key}\t{path}")
+        return 0
+
+    paths = [path for key, path in clones if matches(key, args.repo)]
+    if not paths:
+        print(f"repo-path: no clone of {args.repo} under {root}\n  {clone_hint(args.repo)}", file=sys.stderr)
+        return 1
+    interactive = sys.stdin.isatty() and sys.stderr.isatty() and shutil.which("fzf") is not None
+    if len(paths) > 1 and not args.all and interactive:
+        paths = choose(paths)
+    for path in paths:
+        print(path)
+    return 0 if paths else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
