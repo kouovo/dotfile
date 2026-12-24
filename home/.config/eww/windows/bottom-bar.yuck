@@ -135,7 +135,7 @@
           :halign "baseline"
           :class "button ctx x14 ${ctx-json.state}"
           :cursor "hand2"
-          :tooltip "${ctx-json.state == "active" ? ctx-json.title + (ctx-json.context != "" ? " · " + ctx-json.context : "") + " · spent " + ctx-json.spent + " (session " + ctx-json.elapsed + ") · inbox " + ctx-json.inbox : "no active thread · inbox " + ctx-json.inbox}"
+          :tooltip "${ctx-json.state == "active" ? ctx-json.title + (ctx-json.context != "" ? " · " + ctx-json.context : "") + " · spent " + ctx-json.spent + " (session " + ctx-json.elapsed + ") · thread notes " + ctx-json.threadNotes + " · inbox " + ctx-json.inbox : "no active thread · inbox " + ctx-json.inbox}"
           :onclick "~/.local/bin/ctx-notes &"
           :onrightclick "~/.local/bin/ctx-pick &"
           (box
@@ -153,6 +153,12 @@
             (label
               :visible {ctx-json.state == "active"}
               :text "${ctx-json.spent} (${ctx-json.elapsed})"
+              :show-truncated false
+              :halign "center"
+              :hexpand false)
+            (label
+              :visible {ctx-json.threadNotes > 0}
+              :text "#${ctx-json.threadNotes}"
               :show-truncated false
               :halign "center"
               :hexpand false)

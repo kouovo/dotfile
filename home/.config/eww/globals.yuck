@@ -47,7 +47,7 @@
 ; External working memory state, read from the ctx CLI.
 (defpoll ctx-json
   :interval "1s"
-  :initial '{"text": "CTX --", "state": "off", "title": "", "context": "", "inbox": 0, "elapsed": "", "spent": ""}'
+  :initial '{"text": "CTX --", "state": "off", "title": "", "context": "", "inbox": 0, "threadNotes": 0, "elapsed": "", "spent": ""}'
   `"$HOME/.local/bin/ctx" status --json`)
 
 (defpoll date-json
